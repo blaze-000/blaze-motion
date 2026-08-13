@@ -1,0 +1,76 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "blaze-motion",
+  "homepage": "https://motion.asmitsah.dev",
+  "items": [
+    {
+      "name": "motion",
+      "type": "registry:lib",
+      "title": "Motion engine",
+      "description": "A motion.dev provider, preset catalogue and the 97 HTML motion elements. Every tunable number lives in one file you own.",
+      "dependencies": ["motion@^13.1.0"],
+      "files": [
+        {
+          "path": "src/lib/motion/index.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/index.ts"
+        },
+        {
+          "path": "src/lib/motion/config.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/config.ts"
+        },
+        {
+          "path": "src/lib/motion/presets.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets.ts"
+        },
+        {
+          "path": "src/lib/motion/elements.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/elements.ts"
+        },
+        {
+          "path": "src/lib/motion/provider.tsx",
+          "type": "registry:lib",
+          "target": "@lib/motion/provider.tsx"
+        },
+        {
+          "path": "src/components/ui/motion-ui.ts",
+          "type": "registry:ui",
+          "target": "@ui/motion-ui.ts"
+        }
+      ],
+      "docs": "Wrap your app once, in the root layout:\n  import { MotionProvider } from \"@/lib/motion\";\n  <MotionProvider>{children}</MotionProvider>\n\nThen spread a preset onto an element your markup already has:\n  import { Section, fadeUp } from \"@/lib/motion\";\n  <Section {...fadeUp}>...</Section>\n\nEvery tunable number lives in lib/motion/config.ts and is yours. To pull new presets later,\nre-run the same command against /r/motion-engine.json with --overwrite: it ships every file\nexcept your config, so your values survive the update."
+    },
+    {
+      "name": "motion-engine",
+      "type": "registry:lib",
+      "title": "Motion engine update",
+      "description": "Every engine file except the ones you own. Re-run with --overwrite to take new presets without losing your config.",
+      "dependencies": ["motion@^13.1.0"],
+      "files": [
+        {
+          "path": "src/lib/motion/index.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/index.ts"
+        },
+        {
+          "path": "src/lib/motion/presets.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets.ts"
+        },
+        {
+          "path": "src/lib/motion/elements.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/elements.ts"
+        },
+        {
+          "path": "src/lib/motion/provider.tsx",
+          "type": "registry:lib",
+          "target": "@lib/motion/provider.tsx"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+// Yours. An update overwrites every other file in this folder but never this one,
+// which is what gives a copy-paste library an upgrade path. Every number lives here.
+
+import type { ViewportOptions } from "motion/react";
+
+type CubicBezier = [number, number, number, number];
+
+export const duration = {
+  fast: 0.35,
+  base: 0.55,
+} as const;
+
+export const travel = { sm: 16, md: 28 } as const;
+
+export const zoom = 0.96;
+
+export const staggerStep = 0.08;
+
+export const ease: CubicBezier = [0.16, 1, 0.3, 1];
+
+export const fade = { from: 0, to: 1 } as const;
+
+export const rest = { y: 0, scale: 1 } as const;
+
+// `amount` must be "some", never a number — a numeric threshold leaves a taller-than-viewport
+// element stuck at its initial state forever.
+export const viewport: ViewportOptions = {
+  once: true,
+  amount: "some",
+  margin: "0px 0px -12% 0px",
+};

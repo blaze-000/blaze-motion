@@ -58,7 +58,6 @@
   --container-primary: 84rem;
 }
 
-/* :root holds the light fallback; html always carries class="dark" (no toggle yet), so .dark below is what renders. */
 :root {
   --background: #ffffff;
   --foreground: #09090b;
@@ -133,9 +132,8 @@
     @apply border-border outline-ring/50;
   }
   body {
-    /* Deliberately pure black, not --background — the near-black token is for raised surfaces only. */
-    background-color: #000;
-    @apply text-foreground;
+    /* Dark floor is pure black, not --background — that near-black token is the raised-surface colour. */
+    @apply bg-background text-foreground dark:bg-black;
   }
   html {
     @apply font-sans;
