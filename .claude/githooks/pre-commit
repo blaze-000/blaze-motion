@@ -1,0 +1,51 @@
+#!/bin/sh
+# Blaze card-gate pre-commit net (MASTER §8, CHANGE 4) — the MANUAL-COMMIT twin of the
+# PreToolUse card gates, which are blind to a human `git commit` typed at the terminal.
+#
+# Activated PER-REPO (delivery projects only) by:  git config core.hooksPath .claude/githooks
+# — documented + wired into project-init (blaze-boot); it is NOT auto-run by any agent.
+#
+# FAIL-SAFE by construction: this stub must NEVER wedge a commit. If it cannot resolve the
+# Blaze meta-repo, find the checker, or find node → it exits 0 (the commit proceeds). The
+# node checker itself only ever exits non-zero under BLAZE_PRECOMMIT_GATE=block; otherwise
+# it warns and exits 0.
+#
+# This is a POSIX sh script so it runs under Git Bash on Windows and /bin/sh on macOS/Linux.
+
+# --- 1) Resolve the Blaze meta-repo root (mirrors the node resolveAsmit() order) ----------
+asmit=""
+
+# (a) ASMIT_ROOT env (set by the installer)
+if [ -n "$ASMIT_ROOT" ] && [ -f "$ASMIT_ROOT/MASTER.md" ]; then
+  asmit="$ASMIT_ROOT"
+fi
+
+# (b) the boot pointer file (~/.claude/skills/blaze/.asmit-root, first line)
+if [ -z "$asmit" ]; then
+  ptr="$HOME/.claude/skills/blaze/.asmit-root"
+  if [ -f "$ptr" ]; then
+    p=$(head -n 1 "$ptr" 2>/dev/null | tr -d '\r')
+    if [ -n "$p" ] && [ -f "$p/MASTER.md" ]; then
+      asmit="$p"
+    fi
+  fi
+fi
+
+# (c) stub-relative: <repo>/.claude/githooks/pre-commit -> <repo> (true only for the
+#     meta-repo's own copy; a delivery repo has no MASTER.md here, so this stays empty).
+if [ -z "$asmit" ]; then
+  d=$(CDPATH= cd -- "$(dirname -- "$0")/../.." 2>/dev/null && pwd)
+  if [ -n "$d" ] && [ -f "$d/MASTER.md" ]; then
+    asmit="$d"
+  fi
+fi
+
+# --- 2) Bail out (silently, exit 0) on any resolution/tooling gap -------------------------
+[ -n "$asmit" ] || exit 0
+checker="$asmit/.claude/hooks/check-precommit-card-gate.mjs"
+[ -f "$checker" ] || exit 0
+command -v node >/dev/null 2>&1 || exit 0
+
+# --- 3) Run the checker, passing the commit cwd; exit with its code ------------------------
+node "$checker" "$(pwd)"
+exit $?
