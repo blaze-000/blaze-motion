@@ -7,7 +7,7 @@
       "name": "motion",
       "type": "registry:lib",
       "title": "Motion engine",
-      "description": "A motion.dev provider, preset catalogue and the 97 HTML motion elements. Every tunable number lives in one file you own.",
+      "description": "A motion.dev provider, preset catalogue and the 97 HTML motion elements. Requires React 19. Every tunable number lives in one file you own.",
       "dependencies": ["motion@^13.1.0"],
       "files": [
         {
@@ -41,7 +41,7 @@
           "target": "@ui/motion-ui.ts"
         }
       ],
-      "docs": "Wrap your app once, in the root layout:\n  import { MotionProvider } from \"@/lib/motion\";\n  <MotionProvider>{children}</MotionProvider>\n\nThen spread a preset onto an element your markup already has:\n  import { Section, fadeUp } from \"@/lib/motion\";\n  <Section {...fadeUp}>...</Section>\n\nEvery tunable number lives in lib/motion/config.ts and is yours. To pull new presets later,\nre-run the same command against /r/motion-engine.json with --overwrite: it ships every file\nexcept your config, so your values survive the update."
+      "docs": "Requires React 19 — the provider uses React 19-only APIs (context-as-provider,\nref as a plain prop) and breaks on React 18.\n\nWrap your app once, in the root layout:\n  import { MotionProvider } from \"@/lib/motion\";\n  <MotionProvider>{children}</MotionProvider>\n\nThen spread a preset onto an element your markup already has:\n  import { Section, fadeUp } from \"@/lib/motion\";\n  <Section {...fadeUp}>...</Section>\n\nEvery tunable number lives in lib/motion/config.ts and is yours. To pull new presets later,\nre-run the same command against /r/motion-engine.json with --overwrite: it ships every file\nexcept your config, so your values survive the update."
     },
     {
       "name": "motion-engine",

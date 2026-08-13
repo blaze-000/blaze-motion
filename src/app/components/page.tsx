@@ -38,6 +38,11 @@ export default function ComponentsPage() {
       </header>
 
       <DocSection id="setup" title="Setup">
+        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+          Requires React 19 — the provider uses two React 19-only constructs
+          (context-as-provider, <span className="font-mono">ref</span> as a
+          plain prop) and breaks on React 18.
+        </p>
         <Steps>
           <Step title="Add the engine">
             <CodeBlock code={installCommand} lang="bash" />

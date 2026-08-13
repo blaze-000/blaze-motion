@@ -9,7 +9,7 @@ export function SiteHeader() {
           href="/"
           className="text-base font-semibold tracking-tight transition-colors hover:text-muted-foreground"
         >
-          Motion
+          blaze-motion
         </Link>
         <nav className="flex items-center gap-2">
           <Link

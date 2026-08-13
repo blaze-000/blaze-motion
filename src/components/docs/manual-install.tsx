@@ -32,10 +32,11 @@ export async function ManualInstall() {
           ))}
         </ul>
         <p className="text-sm leading-6 text-muted-foreground">
-          Everything lives under <span className="font-mono">lib/motion/</span>{" "}
-          so uninstalling is one folder delete. Drop the{" "}
-          <span className="font-mono">src/</span> prefix if your project does
-          not use one.
+          Everything the engine owns lives under{" "}
+          <span className="font-mono">lib/motion/</span>.{" "}
+          <span className="font-mono">motion-ui.ts</span> is yours and lives
+          with your UI. Drop the <span className="font-mono">src/</span> prefix
+          if your project does not use one.
         </p>
       </Step>
       <Step title="Wrap your root layout">

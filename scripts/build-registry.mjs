@@ -186,10 +186,13 @@ async function build() {
       type: "registry:lib",
       title: "Motion engine",
       description:
-        "A motion.dev provider, preset catalogue and the 97 HTML motion elements. Every tunable number lives in one file you own.",
+        "A motion.dev provider, preset catalogue and the 97 HTML motion elements. Requires React 19. Every tunable number lives in one file you own.",
       dependencies: [dependency],
       files: toFiles(engine),
       docs: [
+        "Requires React 19 — the provider uses React 19-only APIs (context-as-provider,",
+        "ref as a plain prop) and breaks on React 18.",
+        "",
         "Wrap your app once, in the root layout:",
         '  import { MotionProvider } from "@/lib/motion";',
         "  <MotionProvider>{children}</MotionProvider>",

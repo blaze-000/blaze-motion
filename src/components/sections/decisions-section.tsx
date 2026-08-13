@@ -46,9 +46,10 @@ export function DecisionsSection() {
           {...fadeUp}
           className="mt-6 max-w-2xl text-sm leading-6 text-muted-foreground"
         >
-          These are the ones that came out differently in each repo. They are
-          settled in the files you install, and every one of them is visible in
-          the source rather than buried in a build step.
+          A wrapper component would have to make these calls for you, inside
+          code you cannot see. They are settled in the files you install
+          instead, so every one of them is visible in the source rather than
+          buried in a build step.
         </P>
         <Ul {...staggerParent} className="mt-8 grid gap-4 md:grid-cols-2">
           {decisions.map((decision) => (

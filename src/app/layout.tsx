@@ -16,11 +16,11 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "blaze-motion — the motion.dev config, decided once",
+    default: "blaze-motion — animation that does not change your markup",
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    "The motion.dev provider and preset config, shipped as one copy-paste registry item instead of rewritten by hand in every project.",
+    "Motion presets as plain objects you spread onto the elements you already wrote. No wrapper components, no extra DOM nodes, installed into your own repo with one command.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

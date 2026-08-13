@@ -31,10 +31,10 @@ export default function OpengraphImage() {
           color: "#fafafa",
         }}
       >
-        One motion config, not one per project.
+        Your markup doesn't change shape.
       </div>
       <div style={{ display: "flex", fontSize: 28, color: "#a1a1aa" }}>
-        The motion.dev provider and presets, decided once.
+        Presets you spread onto your own elements. No wrappers.
       </div>
     </div>,
     size,

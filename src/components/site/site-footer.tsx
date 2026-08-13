@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SITE_NAME } from "@/lib/seo";
 
 export function SiteFooter() {
   return (
@@ -12,7 +13,7 @@ export function SiteFooter() {
           >
             Components
           </Link>
-          <span>© Motion</span>
+          <span>© {SITE_NAME}</span>
         </div>
       </div>
     </footer>

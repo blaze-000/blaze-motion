@@ -25,7 +25,7 @@ export function InstallSection() {
     <section className="border-t py-20 md:py-24">
       <div className="mx-auto w-full max-w-primary px-4">
         <H2 {...rise} className="text-2xl font-semibold tracking-tight">
-          One command, then you just use it.
+          One command, then it is your import path.
         </H2>
         <P
           {...fadeUp}
@@ -45,9 +45,9 @@ export function InstallSection() {
           {...fadeUp}
           className="mt-6 max-w-2xl text-sm leading-6 text-muted-foreground"
         >
-          That is the whole API. A preset is a plain object you spread onto an
-          element the markup already has, so there is no wrapper to nest and
-          anything you write after the spread wins.
+          Spread order is the whole override API. Anything you write after the
+          spread wins, so every motion prop the loaded feature bundle supports
+          stays open at the call site.
         </P>
       </div>
     </section>

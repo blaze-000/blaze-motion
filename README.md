@@ -1,8 +1,11 @@
 # blaze-motion
 
-One motion.dev config, not one per project. A provider, a preset catalogue and the 97 HTML
+Animation values as objects you spread onto your own markup, with every number in one file you own. A provider, a preset catalogue and the 97 HTML
 motion elements, distributed by shadcn-registry copy-paste — there is no npm package. Every
 tunable number lives in `src/lib/motion/config.ts` and belongs to whoever installs it.
+
+**Requires React 19.** The provider uses two React 19-only constructs — context-as-provider
+and `ref` as a plain prop — and breaks on React 18.
 
 ```bash
 npx shadcn@latest add https://motion.asmitsah.dev/r/motion.json

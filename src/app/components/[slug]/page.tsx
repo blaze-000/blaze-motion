@@ -167,8 +167,18 @@ export default async function PresetPage({
         <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
           Every motion prop the preset does not set —{" "}
           <span className="font-mono">whileHover</span>,{" "}
-          <span className="font-mono">layout</span> — stays available at the
+          <span className="font-mono">whileTap</span>,{" "}
+          <span className="font-mono">whileFocus</span> — stays available at the
           call site. Write it after the spread and it wins.
+        </p>
+        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+          <span className="font-mono">layout</span> and{" "}
+          <span className="font-mono">drag</span> need the{" "}
+          <span className="font-mono">domMax</span> feature bundle, not{" "}
+          <span className="font-mono">domAnimation</span> — swap the lazy import
+          in <span className="font-mono">provider.tsx</span>. It adds roughly
+          13kb gzipped on top of <span className="font-mono">domAnimation</span>
+          .
         </p>
       </DocSection>
     </article>

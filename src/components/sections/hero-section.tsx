@@ -13,16 +13,16 @@ export function HeroSection() {
           {...withDelay(rise, staggerStep)}
           className="mt-4 max-w-4xl text-h1"
         >
-          One motion config, not one per project.
+          Your markup doesn&apos;t change shape.
         </H1>
         <P
           {...withDelay(rise, staggerStep * 2)}
           className="mt-6 max-w-2xl text-lg leading-7 text-muted-foreground"
         >
-          Every time a design is finished, the reveal animation still needs a
-          provider, a preset file and a dozen numbers nobody writes down. This
-          is that setup, decided once and installed with one command. After
-          that, you just use it.
+          Animation values usually live inline, written out again at every
+          element that needs them, and they drift. Here they are plain objects
+          you spread onto the markup you already wrote. Same tag, same tree, one
+          more line — and the numbers live in one file you own.
         </P>
         <Div
           {...withDelay(rise, staggerStep * 3)}

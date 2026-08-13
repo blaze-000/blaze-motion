@@ -22,7 +22,7 @@ export const OG_IMAGE = {
   path: "/opengraph-image",
   width: 1200,
   height: 630,
-  alt: "blaze-motion — one motion config, not one per project.",
+  alt: "blaze-motion — animation that does not change your markup.",
 } as const;
 
 type PageMetadataInput = {

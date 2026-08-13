@@ -1,44 +1,51 @@
 import { Div, H2, P, rise } from "@/lib/motion";
 
 const rows = [
-  { dimension: "Motion elements exported", measured: "4, 15, 11" },
-  { dimension: "Travel distance", measured: "16–28px vs 20–36px" },
-  { dimension: "Stagger step", measured: "0.08s vs 0.15s" },
   {
-    dimension: "At-fold-safe preset",
-    measured: "present in two, missing in the third",
+    dimension: "Where values live",
+    measured: "restated at each call site vs one object, imported",
   },
   {
-    dimension: "Feature bundle",
-    measured: "lazy in two, eager into the critical chunk in the third",
+    dimension: "Changing them",
+    measured: "find every element vs edit one file",
+  },
+  {
+    dimension: "Consistency",
+    measured: "drifts as the file grows vs identical by construction",
+  },
+  {
+    dimension: "The markup",
+    measured: "the same either way, no node is added by either",
+  },
+  {
+    dimension: "Overrides",
+    measured: "rewrite the values vs anything you write after the spread wins",
   },
 ];
 
-export function DriftSection() {
+export function ValuesSection() {
   return (
     <section className="border-t py-20 md:py-24">
       <div className="mx-auto w-full max-w-primary px-4">
         <H2 {...rise} className="text-2xl font-semibold tracking-tight">
-          The same two files, hand-rolled three times.
+          What inline animation costs.
         </H2>
         <P
           {...rise}
           className="mt-6 max-w-2xl text-sm leading-6 text-muted-foreground"
         >
-          Measured across three of my own production repos before any of this
-          existed. The provider and the preset config were written from scratch
-          in each one, and every line below is a decision that came out
-          different.
+          Written inline, an animation's values belong to the element that uses
+          them. Every other element that wants the same entrance restates them.
         </P>
         <Div {...rise} className="mt-8 overflow-x-auto rounded-xl border">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr className="bg-secondary/40">
                 <th scope="col" className="px-4 py-3 font-medium">
-                  What drifted
+                  What it touches
                 </th>
                 <th scope="col" className="px-4 py-3 font-medium">
-                  Across three repos
+                  Inline vs preset
                 </th>
               </tr>
             </thead>
@@ -58,9 +65,9 @@ export function DriftSection() {
           {...rise}
           className="mt-6 max-w-2xl text-sm leading-6 text-muted-foreground"
         >
-          None of that was chosen. It is what happens when the same file is
-          rewritten from memory, and it is why the correctness of the config is
-          the product here rather than the animations.
+          The fourth row is the one worth noticing. Neither approach adds a DOM
+          node, so this is not an argument about markup weight. It is an
+          argument about where a number lives and how many places have to agree.
         </P>
       </div>
     </section>
