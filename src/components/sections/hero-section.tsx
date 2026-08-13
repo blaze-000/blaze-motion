@@ -1,22 +1,22 @@
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
-import { Div, H1, P, rise, staggerStep, withDelay } from "@/lib/motion";
+import { Div, H1, P, slideUp, staggerStep, withDelay } from "@/lib/motion";
 
 export function HeroSection() {
   return (
     <section className="py-20 md:py-28 lg:py-32">
       <div className="mx-auto w-full max-w-primary px-4">
-        <P {...rise} className="font-mono text-sm text-muted-foreground">
+        <P {...slideUp} className="font-mono text-sm text-muted-foreground">
           blaze-motion
         </P>
         <H1
-          {...withDelay(rise, staggerStep)}
+          {...withDelay(slideUp, staggerStep)}
           className="mt-4 max-w-4xl text-h1"
         >
           Your markup doesn&apos;t change shape.
         </H1>
         <P
-          {...withDelay(rise, staggerStep * 2)}
+          {...withDelay(slideUp, staggerStep * 2)}
           className="mt-6 max-w-2xl text-lg leading-7 text-muted-foreground"
         >
           Animation values usually live inline, written out again at every
@@ -25,7 +25,7 @@ export function HeroSection() {
           more line — and the numbers live in one file you own.
         </P>
         <Div
-          {...withDelay(rise, staggerStep * 3)}
+          {...withDelay(slideUp, staggerStep * 3)}
           className="mt-10 flex flex-wrap items-center gap-3"
         >
           <Link href="/components" className={buttonVariants({ size: "lg" })}>

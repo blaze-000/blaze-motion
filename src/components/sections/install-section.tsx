@@ -1,13 +1,13 @@
 import { CodeBlock } from "@/components/docs/code-block";
-import { Div, fadeUp, H2, P, rise } from "@/lib/motion";
+import { Div, fadeUp, H2, P, slideUp } from "@/lib/motion";
 import { installCommand } from "@/lib/registry";
 
-const usage = `import { fadeUp, rise, Section } from "@/lib/motion";
+const usage = `import { fadeUp, Section, slideUp } from "@/lib/motion";
 
 export function Home() {
   return (
     <>
-      <Section {...rise}>
+      <Section {...slideUp}>
         <h1>Above the fold: transform only, no opacity gate.</h1>
       </Section>
 
@@ -24,7 +24,7 @@ export function InstallSection() {
   return (
     <section className="border-t py-20 md:py-24">
       <div className="mx-auto w-full max-w-primary px-4">
-        <H2 {...rise} className="text-2xl font-semibold tracking-tight">
+        <H2 {...slideUp} className="text-2xl font-semibold tracking-tight">
           One command, then it is your import path.
         </H2>
         <P

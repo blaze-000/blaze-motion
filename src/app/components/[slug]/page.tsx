@@ -44,7 +44,8 @@ export default async function PresetPage({
 
   const Demo = preset.demo.component;
   const companion = preset.companion;
-  const Companion = companion?.demo.component;
+  const Companion =
+    companion?.role === "at-fold" ? companion.demo.component : null;
 
   return (
     <article className="flex flex-col gap-16">
@@ -75,7 +76,7 @@ export default async function PresetPage({
             },
           ]}
         />
-        {companion ? (
+        {companion?.role === "at-fold" ? (
           <Callout>
             <span className="font-mono">{preset.name}</span> writes{" "}
             <span className="font-mono">opacity: 0</span> into the
@@ -91,13 +92,34 @@ export default async function PresetPage({
             .
           </Callout>
         ) : null}
+        {companion?.role === "other-half" ? (
+          <Callout>
+            <span className="font-mono">{companion.name}</span> sets{" "}
+            <span className="font-mono">opacity</span> to{" "}
+            <span className="font-mono">fade.from</span> in its hidden variant,
+            so every item ships invisible in the server-rendered HTML. The gate
+            is real; the name is the only thing that hides it, because{" "}
+            <span className="font-mono">{companion.name}</span> carries none of
+            the <span className="font-mono">fade</span> /{" "}
+            <span className="font-mono">slide</span> /{" "}
+            <span className="font-mono">zoom</span> prefixes that advertise this
+            property —{" "}
+            <Link
+              href="#other-half"
+              className="text-foreground underline underline-offset-4"
+            >
+              keep a staggered list below the fold
+            </Link>
+            .
+          </Callout>
+        ) : null}
       </div>
 
       <DocSection id="usage" title="Usage">
         <CodeBlock code={usageSnippet(preset)} />
       </DocSection>
 
-      {companion && Companion ? (
+      {companion?.role === "at-fold" && Companion ? (
         <DocSection
           id="above-the-fold"
           title={`Above the fold: ${companion.name}`}
@@ -124,6 +146,26 @@ export default async function PresetPage({
             ]}
           />
           <TargetTable rows={companion.targets} />
+        </DocSection>
+      ) : null}
+
+      {companion?.role === "other-half" ? (
+        <DocSection id="other-half" title={`The other half: ${companion.name}`}>
+          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+            {companion.summary}
+          </p>
+
+          <div className="flex flex-col gap-4">
+            <h3 className="text-lg font-medium">
+              What {companion.name} sets on each item
+            </h3>
+            <TargetTable rows={companion.targets} />
+          </div>
+
+          <div className="flex flex-col gap-4">
+            <h3 className="text-lg font-medium">How long each item takes</h3>
+            <ConfigTable rows={companion.transition} />
+          </div>
         </DocSection>
       ) : null}
 
@@ -154,10 +196,17 @@ export default async function PresetPage({
           component, so it has no props of its own.
         </p>
 
-        <div className="flex flex-col gap-4">
-          <h3 className="text-lg font-medium">What it sets</h3>
-          <TargetTable rows={preset.targets} />
-        </div>
+        {preset.targets.length ? (
+          <div className="flex flex-col gap-4">
+            <h3 className="text-lg font-medium">What it sets</h3>
+            <TargetTable rows={preset.targets} />
+          </div>
+        ) : (
+          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+            <span className="font-mono">{preset.name}</span> sets no properties
+            of its own. Everything it contributes is in the transition below.
+          </p>
+        )}
 
         <div className="flex flex-col gap-4">
           <h3 className="text-lg font-medium">Transition and viewport</h3>

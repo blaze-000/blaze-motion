@@ -22,8 +22,8 @@ const decisions = [
     body: 'The barrel carries no "use client". The client boundary is exactly elements.ts and provider.tsx, and both files say so in their header.',
   },
   {
-    title: "One entrance is safe above the fold",
-    body: "fadeUp writes opacity:0 into the SSR HTML, so above the fold you use rise: transform only, no opacity gate. That call is made once, here, instead of per project.",
+    title: "The prefix tells you what is safe above the fold",
+    body: "The fade presets write opacity:0 into the SSR HTML, so above the fold you use a slide or zoom preset: transform only, no opacity gate. staggerChild is opacity-gated the same way despite carrying no fade/slide/zoom prefix, so it belongs below the fold too. That call is made once, here, instead of per project.",
   },
   {
     title: "The feature bundle stays lazy",

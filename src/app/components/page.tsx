@@ -5,9 +5,9 @@ import { Callout } from "@/components/docs/callout";
 import { CodeBlock } from "@/components/docs/code-block";
 import { DocSection } from "@/components/docs/doc-section";
 import {
-  configSnippet,
   derivedSnippet,
   fadeUpSnippet,
+  getConfigSnippet,
   overrideSnippet,
   providerSnippet,
 } from "@/components/docs/snippets";
@@ -22,7 +22,8 @@ export const metadata: Metadata = pageMetadata({
   path: "/components",
 });
 
-export default function ComponentsPage() {
+export default async function ComponentsPage() {
+  const configSnippet = await getConfigSnippet();
   return (
     <div className="flex flex-col gap-16">
       <header id="overview" className="scroll-mt-24">

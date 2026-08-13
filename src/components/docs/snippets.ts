@@ -1,3 +1,6 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
 export const providerSnippet = `import type { ReactNode } from "react";
 import { MotionProvider } from "@/lib/motion";
 
@@ -23,33 +26,15 @@ export function Pricing() {
   );
 }`;
 
-export const configSnippet = `// lib/motion/config.ts — yours. An update never overwrites it.
-import type { ViewportOptions } from "motion/react";
+const CONFIG_FILE = "src/lib/motion/config.ts";
+const CONFIG_HEADER =
+  "// lib/motion/config.ts — yours. An update never overwrites it.";
 
-type CubicBezier = [number, number, number, number];
-
-export const duration = {
-  fast: 0.35,
-  base: 0.55,
-} as const;
-
-export const travel = { sm: 16, md: 28 } as const;
-
-export const staggerStep = 0.08;
-
-export const ease: CubicBezier = [0.16, 1, 0.3, 1];
-
-export const fade = { from: 0, to: 1 } as const;
-
-export const rest = { y: 0 } as const;
-
-// \`amount\` must be "some", never a number — a numeric threshold leaves a taller-than-viewport
-// element stuck at its initial state forever.
-export const viewport: ViewportOptions = {
-  once: true,
-  amount: "some",
-  margin: "0px 0px -12% 0px",
-};`;
+export async function getConfigSnippet(): Promise<string> {
+  const source = await readFile(path.join(process.cwd(), CONFIG_FILE), "utf8");
+  const body = source.replace(/^(\/\/[^\n]*\n)+\n*/, "");
+  return `${CONFIG_HEADER}\n${body}`.trim();
+}
 
 export const overrideSnippet = `import { Section, fadeUp } from "@/lib/motion";
 

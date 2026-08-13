@@ -1,4 +1,4 @@
-import { Div, H2, P, rise } from "@/lib/motion";
+import { Div, H2, P, slideUp } from "@/lib/motion";
 
 const rows = [
   {
@@ -27,17 +27,17 @@ export function ValuesSection() {
   return (
     <section className="border-t py-20 md:py-24">
       <div className="mx-auto w-full max-w-primary px-4">
-        <H2 {...rise} className="text-2xl font-semibold tracking-tight">
+        <H2 {...slideUp} className="text-2xl font-semibold tracking-tight">
           What inline animation costs.
         </H2>
         <P
-          {...rise}
+          {...slideUp}
           className="mt-6 max-w-2xl text-sm leading-6 text-muted-foreground"
         >
           Written inline, an animation's values belong to the element that uses
           them. Every other element that wants the same entrance restates them.
         </P>
-        <Div {...rise} className="mt-8 overflow-x-auto rounded-xl border">
+        <Div {...slideUp} className="mt-8 overflow-x-auto rounded-xl border">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr className="bg-secondary/40">
@@ -62,7 +62,7 @@ export function ValuesSection() {
           </table>
         </Div>
         <P
-          {...rise}
+          {...slideUp}
           className="mt-6 max-w-2xl text-sm leading-6 text-muted-foreground"
         >
           The fourth row is the one worth noticing. Neither approach adds a DOM
