@@ -12,15 +12,13 @@ export const duration = {
 
 export const travel = { sm: 16, md: 28 } as const;
 
-export const zoom = 0.96;
-
 export const staggerStep = 0.08;
 
 export const ease: CubicBezier = [0.16, 1, 0.3, 1];
 
 export const fade = { from: 0, to: 1 } as const;
 
-export const rest = { y: 0, scale: 1 } as const;
+export const rest = { y: 0 } as const;
 
 // `amount` must be "some", never a number — a numeric threshold leaves a taller-than-viewport
 // element stuck at its initial state forever.

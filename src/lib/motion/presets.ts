@@ -7,7 +7,6 @@ import {
   staggerStep,
   travel,
   viewport,
-  zoom,
 } from "./config";
 
 // `variants?: never` turns withDelay(staggerParent) into a compile error instead of a no-op.
@@ -31,13 +30,6 @@ export const fadeUp: TargetPreset = {
 export const rise: TargetPreset = {
   initial: { y: travel.sm },
   whileInView: { y: rest.y },
-  viewport,
-  transition: base,
-};
-
-export const zoomFade: TargetPreset = {
-  initial: { opacity: fade.from, scale: zoom },
-  whileInView: { opacity: fade.to, scale: rest.scale },
   viewport,
   transition: base,
 };

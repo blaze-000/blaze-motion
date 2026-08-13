@@ -129,8 +129,8 @@ export default async function PresetPage({
 
       <DocSection id="installation" title="Installation">
         <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-          One registry item carries every preset, so this command is the same on
-          every preset page.
+          This command installs the engine as a whole, not a single preset, so
+          it is identical on every preset page.
         </p>
         <DocTabs
           tabs={[

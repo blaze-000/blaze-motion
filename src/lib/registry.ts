@@ -1,8 +1,24 @@
 import type { ComponentType } from "react";
 import { FadeUpDemo } from "@/components/demos/fade-up-demo";
 import { RiseDemo } from "@/components/demos/rise-demo";
-import { fadeUp, rise, type TargetPreset, viewport } from "@/lib/motion";
+import {
+  fadeUp,
+  rise,
+  type TargetPreset,
+  type VariantPreset,
+  viewport,
+} from "@/lib/motion";
 import { SITE_URL } from "@/lib/seo";
+
+type EngineModule = typeof import("@/lib/motion/presets");
+
+export type PresetName = {
+  [K in keyof EngineModule]: EngineModule[K] extends
+    | TargetPreset
+    | VariantPreset
+    ? K
+    : never;
+}[keyof EngineModule];
 
 export const REGISTRY_ITEM = "motion";
 
@@ -20,7 +36,7 @@ export type ConfigRow = { key: string; value: string; source: string };
 export type Demo = { component: ComponentType; file: string };
 
 export type CompanionEntry = {
-  name: string;
+  name: PresetName;
   summary: string;
   demo: Demo;
   targets: TargetRow[];
@@ -28,13 +44,13 @@ export type CompanionEntry = {
 
 export type PresetEntry = {
   slug: string;
-  name: string;
+  name: PresetName;
   element: string;
   summary: string;
   demo: Demo;
   targets: TargetRow[];
   transition: ConfigRow[];
-  companion?: CompanionEntry;
+  companion: CompanionEntry | null;
 };
 
 const asRecord = (value: unknown) => (value ?? {}) as Record<string, unknown>;
@@ -73,7 +89,7 @@ const viewportRows: ConfigRow[] = Object.entries(asRecord(viewport)).map(
   }),
 );
 
-export const presets: PresetEntry[] = [
+export const presets = [
   {
     slug: "fade-up",
     name: "fadeUp",
@@ -97,9 +113,20 @@ export const presets: PresetEntry[] = [
       targets: targetRows(rise, { y: "travel.sm → rest.y" }),
     },
   },
-];
+] satisfies PresetEntry[];
 
-export function getPreset(slug: string) {
+type DocumentedName =
+  | (typeof presets)[number]["name"]
+  | NonNullable<(typeof presets)[number]["companion"]>["name"];
+
+export const undocumentedPresets = {
+  staggerParent:
+    "Animates the landing page only. DEC-008 lands primitives one at a time, so it documents on its own card.",
+  staggerChild:
+    "Half of staggerParent — it documents when staggerParent documents.",
+} satisfies Record<Exclude<PresetName, DocumentedName>, string>;
+
+export function getPreset(slug: string): PresetEntry | undefined {
   return presets.find((preset) => preset.slug === slug);
 }
 
