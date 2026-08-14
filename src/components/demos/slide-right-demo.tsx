@@ -1,9 +1,10 @@
-import { H3, slideRight, travel } from "@/lib/motion";
+import { H3, travel } from "@/lib/motion";
+import { slideRight } from "@/lib/motion/presets/slide-right";
 
 export function SlideRightDemo() {
   return (
     <section className="w-full max-w-md rounded-xl border bg-background p-6 md:p-8">
-      <p className="text-sm text-muted-foreground">Above the fold</p>
+      <p className="text-sm text-muted-foreground">Transform only</p>
       <H3
         {...slideRight}
         className="mt-2 text-2xl font-semibold tracking-tight"

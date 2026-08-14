@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
-import { Div, H1, P, slideUp, staggerStep, withDelay } from "@/lib/motion";
+import { Div, H1, P, staggerStep, withDelay } from "@/lib/motion";
+import { slideUp } from "@/lib/motion/presets/slide-up";
 
 export function HeroSection() {
   return (

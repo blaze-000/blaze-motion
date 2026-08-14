@@ -2,26 +2,26 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "motion",
   "title": "Motion engine",
-  "description": "A motion.dev provider, preset catalogue and the 97 HTML motion elements. Requires React 19. Every tunable number lives in one file you own.",
+  "description": "A motion.dev provider, the whole preset catalogue and the 97 HTML motion elements. Requires React 19. Every tunable number lives in one file you own.",
   "dependencies": ["motion@^13.1.0"],
   "files": [
     {
       "path": "src/lib/motion/index.ts",
-      "content": "// No \"use client\" here — the barrel stays server-importable so a Server Component can\n// import presets as plain data and render the client-reference elements directly.\n\nexport * from \"./config\";\nexport * from \"./elements\";\nexport * from \"./presets\";\nexport * from \"./provider\";\n",
+      "content": "// No \"use client\" here — a Server Component renders these client-reference elements directly.\n// Presets are NOT re-exported: naming a file the consumer never installed breaks their build.\n\nexport * from \"./config\";\nexport * from \"./elements\";\nexport {\n  type TargetPreset,\n  type VariantPreset,\n  withDelay,\n} from \"./preset-core\";\nexport * from \"./provider\";\n",
       "type": "registry:lib",
       "target": "@lib/motion/index.ts"
     },
     {
       "path": "src/lib/motion/config.ts",
-      "content": "// Yours. An update overwrites every other file in this folder but never this one,\n// which is what gives a copy-paste library an upgrade path. Every number lives here.\n\nimport type { ViewportOptions } from \"motion/react\";\n\ntype CubicBezier = [number, number, number, number];\n\nexport const duration = {\n  fast: 0.35,\n  base: 0.55,\n} as const;\n\nexport const travel = { sm: 16, md: 28 } as const;\n\nexport const staggerStep = 0.08;\n\nexport const ease: CubicBezier = [0.16, 1, 0.3, 1];\n\nexport const fade = { from: 0, to: 1 } as const;\n\nexport const zoom = { in: 0.94, out: 1.06 } as const;\n\nexport const rest = { x: 0, y: 0, scale: 1 } as const;\n\n// `amount` must be \"some\", never a number — a numeric threshold leaves a taller-than-viewport\n// element stuck at its initial state forever.\nexport const viewport: ViewportOptions = {\n  once: true,\n  amount: \"some\",\n  margin: \"0px 0px -12% 0px\",\n};\n",
+      "content": "// Yours. An update overwrites every other file in this folder but never this one,\n// which is what gives a copy-paste library an upgrade path. Every number lives here.\n\nimport type { ViewportOptions } from \"motion/react\";\n\ntype CubicBezier = [number, number, number, number];\n\nexport const duration = {\n  fast: 0.35,\n  base: 0.55,\n} as const;\n\nexport const travel = { sm: 16, md: 28 } as const;\n\nexport const staggerStep = 0.08;\n\nexport const ease: CubicBezier = [0.16, 1, 0.3, 1];\n\nexport const fade = { from: 0, to: 1 } as const;\n\nexport const zoom = { in: 0.94, out: 1.06 } as const;\n\nexport const blur = { from: 8, to: 0 } as const;\n\nexport const rest = { x: 0, y: 0, scale: 1 } as const;\n\n// `amount` must be \"some\", never a number — a numeric threshold leaves a taller-than-viewport\n// element stuck at its initial state forever.\nexport const viewport: ViewportOptions = {\n  once: true,\n  amount: \"some\",\n  margin: \"0px 0px -12% 0px\",\n};\n",
       "type": "registry:lib",
       "target": "@lib/motion/config.ts"
     },
     {
-      "path": "src/lib/motion/presets.ts",
-      "content": "import type { MotionProps, Transition, Variants } from \"motion/react\";\nimport {\n  duration,\n  ease,\n  fade,\n  rest,\n  staggerStep,\n  travel,\n  viewport,\n  zoom,\n} from \"./config\";\n\n// `variants?: never` turns withDelay(staggerParent) into a compile error instead of a no-op.\nexport type TargetPreset = MotionProps & {\n  transition: Transition;\n  variants?: never;\n};\nexport type VariantPreset = MotionProps & { variants: Variants };\n\nconst base: Transition = { duration: duration.base, ease };\nconst quick: Transition = { duration: duration.fast, ease };\n\n// No opacity key — an opacity gate SSRs at-fold content invisible until hydration.\nexport const slideUp: TargetPreset = {\n  initial: { y: travel.sm },\n  whileInView: { y: rest.y },\n  viewport,\n  transition: base,\n};\n\nexport const slideDown: TargetPreset = {\n  initial: { y: -travel.sm },\n  whileInView: { y: rest.y },\n  viewport,\n  transition: base,\n};\n\nexport const slideLeft: TargetPreset = {\n  initial: { x: travel.sm },\n  whileInView: { x: rest.x },\n  viewport,\n  transition: base,\n};\n\nexport const slideRight: TargetPreset = {\n  initial: { x: -travel.sm },\n  whileInView: { x: rest.x },\n  viewport,\n  transition: base,\n};\n\nexport const zoomIn: TargetPreset = {\n  initial: { scale: zoom.in },\n  whileInView: { scale: rest.scale },\n  viewport,\n  transition: base,\n};\n\nexport const zoomOut: TargetPreset = {\n  initial: { scale: zoom.out },\n  whileInView: { scale: rest.scale },\n  viewport,\n  transition: base,\n};\n\nexport const fadeUp: TargetPreset = {\n  initial: { opacity: fade.from, y: travel.md },\n  whileInView: { opacity: fade.to, y: rest.y },\n  viewport,\n  transition: base,\n};\n\nexport const fadeDown: TargetPreset = {\n  initial: { opacity: fade.from, y: -travel.md },\n  whileInView: { opacity: fade.to, y: rest.y },\n  viewport,\n  transition: base,\n};\n\nexport const fadeLeft: TargetPreset = {\n  initial: { opacity: fade.from, x: travel.md },\n  whileInView: { opacity: fade.to, x: rest.x },\n  viewport,\n  transition: base,\n};\n\nexport const fadeRight: TargetPreset = {\n  initial: { opacity: fade.from, x: -travel.md },\n  whileInView: { opacity: fade.to, x: rest.x },\n  viewport,\n  transition: base,\n};\n\nexport const staggerParent: VariantPreset = {\n  initial: \"hidden\",\n  whileInView: \"visible\",\n  viewport,\n  variants: {\n    hidden: {},\n    visible: { transition: { staggerChildren: staggerStep } },\n  },\n};\n\nexport const staggerChild: VariantPreset = {\n  variants: {\n    hidden: { opacity: fade.from, y: travel.sm },\n    visible: { opacity: fade.to, y: rest.y, transition: quick },\n  },\n};\n\nexport function withDelay(preset: TargetPreset, delay: number): TargetPreset {\n  return { ...preset, transition: { ...preset.transition, delay } };\n}\n",
+      "path": "src/lib/motion/preset-core.ts",
+      "content": "import type { MotionProps, Transition, Variants } from \"motion/react\";\nimport { duration, ease } from \"./config\";\n\n// A preset setting no opacity key is deliberate — an opacity gate SSRs the element invisible\n// until hydration runs. `variants?: never` makes withDelay(staggerParent) a compile error.\nexport type TargetPreset = MotionProps & {\n  transition: Transition;\n  variants?: never;\n};\nexport type VariantPreset = MotionProps & { variants: Variants };\n\nexport const base: Transition = { duration: duration.base, ease };\nexport const quick: Transition = { duration: duration.fast, ease };\n\nexport function withDelay(preset: TargetPreset, delay: number): TargetPreset {\n  return { ...preset, transition: { ...preset.transition, delay } };\n}\n",
       "type": "registry:lib",
-      "target": "@lib/motion/presets.ts"
+      "target": "@lib/motion/preset-core.ts"
     },
     {
       "path": "src/lib/motion/elements.ts",
@@ -40,8 +40,86 @@
       "content": "// Motion-wrapped versions of your own components go here, one line each.\nexport {};\n",
       "type": "registry:ui",
       "target": "@ui/motion-ui.ts"
+    },
+    {
+      "path": "src/lib/motion/presets/fade-up.ts",
+      "content": "import { fade, rest, travel, viewport } from \"../config\";\nimport { base, type TargetPreset } from \"../preset-core\";\n\nexport const fadeUp: TargetPreset = {\n  initial: { opacity: fade.from, y: travel.md },\n  whileInView: { opacity: fade.to, y: rest.y },\n  viewport,\n  transition: base,\n};\n",
+      "type": "registry:lib",
+      "target": "@lib/motion/presets/fade-up.ts"
+    },
+    {
+      "path": "src/lib/motion/presets/fade-down.ts",
+      "content": "import { fade, rest, travel, viewport } from \"../config\";\nimport { base, type TargetPreset } from \"../preset-core\";\n\nexport const fadeDown: TargetPreset = {\n  initial: { opacity: fade.from, y: -travel.md },\n  whileInView: { opacity: fade.to, y: rest.y },\n  viewport,\n  transition: base,\n};\n",
+      "type": "registry:lib",
+      "target": "@lib/motion/presets/fade-down.ts"
+    },
+    {
+      "path": "src/lib/motion/presets/fade-left.ts",
+      "content": "import { fade, rest, travel, viewport } from \"../config\";\nimport { base, type TargetPreset } from \"../preset-core\";\n\nexport const fadeLeft: TargetPreset = {\n  initial: { opacity: fade.from, x: travel.md },\n  whileInView: { opacity: fade.to, x: rest.x },\n  viewport,\n  transition: base,\n};\n",
+      "type": "registry:lib",
+      "target": "@lib/motion/presets/fade-left.ts"
+    },
+    {
+      "path": "src/lib/motion/presets/fade-right.ts",
+      "content": "import { fade, rest, travel, viewport } from \"../config\";\nimport { base, type TargetPreset } from \"../preset-core\";\n\nexport const fadeRight: TargetPreset = {\n  initial: { opacity: fade.from, x: -travel.md },\n  whileInView: { opacity: fade.to, x: rest.x },\n  viewport,\n  transition: base,\n};\n",
+      "type": "registry:lib",
+      "target": "@lib/motion/presets/fade-right.ts"
+    },
+    {
+      "path": "src/lib/motion/presets/slide-up.ts",
+      "content": "import { rest, travel, viewport } from \"../config\";\nimport { base, type TargetPreset } from \"../preset-core\";\n\nexport const slideUp: TargetPreset = {\n  initial: { y: travel.sm },\n  whileInView: { y: rest.y },\n  viewport,\n  transition: base,\n};\n",
+      "type": "registry:lib",
+      "target": "@lib/motion/presets/slide-up.ts"
+    },
+    {
+      "path": "src/lib/motion/presets/slide-down.ts",
+      "content": "import { rest, travel, viewport } from \"../config\";\nimport { base, type TargetPreset } from \"../preset-core\";\n\nexport const slideDown: TargetPreset = {\n  initial: { y: -travel.sm },\n  whileInView: { y: rest.y },\n  viewport,\n  transition: base,\n};\n",
+      "type": "registry:lib",
+      "target": "@lib/motion/presets/slide-down.ts"
+    },
+    {
+      "path": "src/lib/motion/presets/slide-left.ts",
+      "content": "import { rest, travel, viewport } from \"../config\";\nimport { base, type TargetPreset } from \"../preset-core\";\n\nexport const slideLeft: TargetPreset = {\n  initial: { x: travel.sm },\n  whileInView: { x: rest.x },\n  viewport,\n  transition: base,\n};\n",
+      "type": "registry:lib",
+      "target": "@lib/motion/presets/slide-left.ts"
+    },
+    {
+      "path": "src/lib/motion/presets/slide-right.ts",
+      "content": "import { rest, travel, viewport } from \"../config\";\nimport { base, type TargetPreset } from \"../preset-core\";\n\nexport const slideRight: TargetPreset = {\n  initial: { x: -travel.sm },\n  whileInView: { x: rest.x },\n  viewport,\n  transition: base,\n};\n",
+      "type": "registry:lib",
+      "target": "@lib/motion/presets/slide-right.ts"
+    },
+    {
+      "path": "src/lib/motion/presets/zoom-in.ts",
+      "content": "import { rest, viewport, zoom } from \"../config\";\nimport { base, type TargetPreset } from \"../preset-core\";\n\nexport const zoomIn: TargetPreset = {\n  initial: { scale: zoom.in },\n  whileInView: { scale: rest.scale },\n  viewport,\n  transition: base,\n};\n",
+      "type": "registry:lib",
+      "target": "@lib/motion/presets/zoom-in.ts"
+    },
+    {
+      "path": "src/lib/motion/presets/zoom-out.ts",
+      "content": "import { rest, viewport, zoom } from \"../config\";\nimport { base, type TargetPreset } from \"../preset-core\";\n\nexport const zoomOut: TargetPreset = {\n  initial: { scale: zoom.out },\n  whileInView: { scale: rest.scale },\n  viewport,\n  transition: base,\n};\n",
+      "type": "registry:lib",
+      "target": "@lib/motion/presets/zoom-out.ts"
+    },
+    {
+      "path": "src/lib/motion/presets/stagger-parent.ts",
+      "content": "import { staggerStep, viewport } from \"../config\";\nimport type { VariantPreset } from \"../preset-core\";\n\nexport const staggerParent: VariantPreset = {\n  initial: \"hidden\",\n  whileInView: \"visible\",\n  viewport,\n  variants: {\n    hidden: {},\n    visible: { transition: { staggerChildren: staggerStep } },\n  },\n};\n",
+      "type": "registry:lib",
+      "target": "@lib/motion/presets/stagger-parent.ts"
+    },
+    {
+      "path": "src/lib/motion/presets/stagger-child.ts",
+      "content": "import { fade, rest, travel } from \"../config\";\nimport { quick, type VariantPreset } from \"../preset-core\";\n\nexport const staggerChild: VariantPreset = {\n  variants: {\n    hidden: { opacity: fade.from, y: travel.sm },\n    visible: { opacity: fade.to, y: rest.y, transition: quick },\n  },\n};\n",
+      "type": "registry:lib",
+      "target": "@lib/motion/presets/stagger-child.ts"
+    },
+    {
+      "path": "src/lib/motion/presets/blur-in.ts",
+      "content": "import { blur, fade, viewport } from \"../config\";\nimport { base, type TargetPreset } from \"../preset-core\";\n\n// Both states carry the same filter function in the same order — motion falls back to an\n// instant cut the moment the number of interpolatable values differs (e.g. a `none` target).\nexport const blurIn: TargetPreset = {\n  initial: { opacity: fade.from, filter: `blur(${blur.from}px)` },\n  whileInView: { opacity: fade.to, filter: `blur(${blur.to}px)` },\n  viewport,\n  transition: base,\n};\n",
+      "type": "registry:lib",
+      "target": "@lib/motion/presets/blur-in.ts"
     }
   ],
-  "docs": "Requires React 19 — the provider uses React 19-only APIs (context-as-provider,\nref as a plain prop) and breaks on React 18.\n\nWrap your app once, in the root layout:\n  import { MotionProvider } from \"@/lib/motion\";\n  <MotionProvider>{children}</MotionProvider>\n\nThen spread a preset onto an element your markup already has:\n  import { Section, fadeUp } from \"@/lib/motion\";\n  <Section {...fadeUp}>...</Section>\n\nEvery tunable number lives in lib/motion/config.ts and is yours. To pull new presets later,\nre-run the same command against /r/motion-engine.json with --overwrite: it ships every file\nexcept your config, so your values survive the update.",
+  "docs": "Requires React 19 — the provider uses React 19-only APIs (context-as-provider,\nref as a plain prop) and breaks on React 18.\n\nWrap your app once, in the root layout:\n  import { MotionProvider } from \"@/lib/motion\";\n  <MotionProvider>{children}</MotionProvider>\n\nThen spread a preset onto an element your markup already has. Presets are not\nre-exported from the barrel, so each one is imported from its own file:\n  import { Section } from \"@/lib/motion\";\n  import { fadeUp } from \"@/lib/motion/presets/fade-up\";\n  <Section {...fadeUp}>...</Section>\n\nThis command installs every preset. /r/fade-up.json and its siblings install one preset\neach and pull the engine in behind them.\n\nEvery tunable number lives in lib/motion/config.ts and is yours. To pull new presets later,\nre-run the same command against /r/motion-engine.json with --overwrite: it ships every file\nexcept your config, so your values survive the update.",
   "type": "registry:lib"
 }

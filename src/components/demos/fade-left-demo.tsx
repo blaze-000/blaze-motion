@@ -1,4 +1,5 @@
-import { fadeLeft, Section, travel } from "@/lib/motion";
+import { Section, travel } from "@/lib/motion";
+import { fadeLeft } from "@/lib/motion/presets/fade-left";
 
 export function FadeLeftDemo() {
   return (
@@ -6,7 +7,7 @@ export function FadeLeftDemo() {
       {...fadeLeft}
       className="w-full max-w-md rounded-xl border bg-background p-6 md:p-8"
     >
-      <p className="text-sm text-muted-foreground">Below the fold</p>
+      <p className="text-sm text-muted-foreground">Opacity + transform</p>
       <p className="mt-2 text-2xl font-semibold tracking-tight">
         Travels leftward into place.
       </p>

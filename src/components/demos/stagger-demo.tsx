@@ -1,11 +1,6 @@
-import {
-  Li,
-  staggerChild,
-  staggerParent,
-  staggerStep,
-  travel,
-  Ul,
-} from "@/lib/motion";
+import { Li, staggerStep, travel, Ul } from "@/lib/motion";
+import { staggerChild } from "@/lib/motion/presets/stagger-child";
+import { staggerParent } from "@/lib/motion/presets/stagger-parent";
 
 const rows = [
   "Copy, do not install",
@@ -17,7 +12,7 @@ const rows = [
 export function StaggerDemo() {
   return (
     <div className="w-full max-w-md rounded-xl border bg-background p-6 md:p-8">
-      <p className="text-sm text-muted-foreground">Below the fold</p>
+      <p className="text-sm text-muted-foreground">Opacity + transform</p>
       <Ul {...staggerParent} className="mt-4 flex flex-col gap-2">
         {rows.map((row) => (
           <Li

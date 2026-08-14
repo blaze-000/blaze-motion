@@ -1,9 +1,10 @@
-import { H3, slideLeft, travel } from "@/lib/motion";
+import { H3, travel } from "@/lib/motion";
+import { slideLeft } from "@/lib/motion/presets/slide-left";
 
 export function SlideLeftDemo() {
   return (
     <section className="w-full max-w-md rounded-xl border bg-background p-6 md:p-8">
-      <p className="text-sm text-muted-foreground">Above the fold</p>
+      <p className="text-sm text-muted-foreground">Transform only</p>
       <H3 {...slideLeft} className="mt-2 text-2xl font-semibold tracking-tight">
         Travels leftward to rest.
       </H3>

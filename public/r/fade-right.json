@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "fade-right",
+  "title": "fadeRight preset",
+  "description": "The fadeRight entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
+  "registryDependencies": ["https://motion.asmitsah.dev/r/motion-base.json"],
+  "files": [
+    {
+      "path": "src/lib/motion/presets/fade-right.ts",
+      "content": "import { fade, rest, travel, viewport } from \"../config\";\nimport { base, type TargetPreset } from \"../preset-core\";\n\nexport const fadeRight: TargetPreset = {\n  initial: { opacity: fade.from, x: -travel.md },\n  whileInView: { opacity: fade.to, x: rest.x },\n  viewport,\n  transition: base,\n};\n",
+      "type": "registry:lib",
+      "target": "@lib/motion/presets/fade-right.ts"
+    }
+  ],
+  "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { fadeRight } from \"@/lib/motion/presets/fade-right\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.",
+  "type": "registry:lib"
+}

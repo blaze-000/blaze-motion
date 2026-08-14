@@ -1,7 +1,11 @@
-// No "use client" here — the barrel stays server-importable so a Server Component can
-// import presets as plain data and render the client-reference elements directly.
+// No "use client" here — a Server Component renders these client-reference elements directly.
+// Presets are NOT re-exported: naming a file the consumer never installed breaks their build.
 
 export * from "./config";
 export * from "./elements";
-export * from "./presets";
+export {
+  type TargetPreset,
+  type VariantPreset,
+  withDelay,
+} from "./preset-core";
 export * from "./provider";

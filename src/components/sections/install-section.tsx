@@ -1,14 +1,18 @@
 import { CodeBlock } from "@/components/docs/code-block";
-import { Div, fadeUp, H2, P, slideUp } from "@/lib/motion";
+import { Div, H2, P } from "@/lib/motion";
+import { fadeUp } from "@/lib/motion/presets/fade-up";
+import { slideUp } from "@/lib/motion/presets/slide-up";
 import { installCommand } from "@/lib/registry";
 
-const usage = `import { fadeUp, Section, slideUp } from "@/lib/motion";
+const usage = `import { Section } from "@/lib/motion";
+import { fadeUp } from "@/lib/motion/presets/fade-up";
+import { slideUp } from "@/lib/motion/presets/slide-up";
 
 export function Home() {
   return (
     <>
       <Section {...slideUp}>
-        <h1>Above the fold: transform only, no opacity gate.</h1>
+        <h1>Transform only, no opacity gate.</h1>
       </Section>
 
       <Section {...fadeUp} className="grid gap-6 md:grid-cols-3">

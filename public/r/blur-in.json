@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "blur-in",
+  "title": "blurIn preset",
+  "description": "The blurIn entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
+  "registryDependencies": ["https://motion.asmitsah.dev/r/motion-base.json"],
+  "files": [
+    {
+      "path": "src/lib/motion/presets/blur-in.ts",
+      "content": "import { blur, fade, viewport } from \"../config\";\nimport { base, type TargetPreset } from \"../preset-core\";\n\n// Both states carry the same filter function in the same order — motion falls back to an\n// instant cut the moment the number of interpolatable values differs (e.g. a `none` target).\nexport const blurIn: TargetPreset = {\n  initial: { opacity: fade.from, filter: `blur(${blur.from}px)` },\n  whileInView: { opacity: fade.to, filter: `blur(${blur.to}px)` },\n  viewport,\n  transition: base,\n};\n",
+      "type": "registry:lib",
+      "target": "@lib/motion/presets/blur-in.ts"
+    }
+  ],
+  "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { blurIn } from \"@/lib/motion/presets/blur-in\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.",
+  "type": "registry:lib"
+}

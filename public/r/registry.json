@@ -7,7 +7,7 @@
       "name": "motion",
       "type": "registry:lib",
       "title": "Motion engine",
-      "description": "A motion.dev provider, preset catalogue and the 97 HTML motion elements. Requires React 19. Every tunable number lives in one file you own.",
+      "description": "A motion.dev provider, the whole preset catalogue and the 97 HTML motion elements. Requires React 19. Every tunable number lives in one file you own.",
       "dependencies": ["motion@^13.1.0"],
       "files": [
         {
@@ -21,9 +21,208 @@
           "target": "@lib/motion/config.ts"
         },
         {
-          "path": "src/lib/motion/presets.ts",
+          "path": "src/lib/motion/preset-core.ts",
           "type": "registry:lib",
-          "target": "@lib/motion/presets.ts"
+          "target": "@lib/motion/preset-core.ts"
+        },
+        {
+          "path": "src/lib/motion/elements.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/elements.ts"
+        },
+        {
+          "path": "src/lib/motion/provider.tsx",
+          "type": "registry:lib",
+          "target": "@lib/motion/provider.tsx"
+        },
+        {
+          "path": "src/components/ui/motion-ui.ts",
+          "type": "registry:ui",
+          "target": "@ui/motion-ui.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/fade-up.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/fade-up.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/fade-down.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/fade-down.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/fade-left.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/fade-left.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/fade-right.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/fade-right.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/slide-up.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/slide-up.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/slide-down.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/slide-down.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/slide-left.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/slide-left.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/slide-right.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/slide-right.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/zoom-in.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/zoom-in.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/zoom-out.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/zoom-out.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/stagger-parent.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/stagger-parent.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/stagger-child.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/stagger-child.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/blur-in.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/blur-in.ts"
+        }
+      ],
+      "docs": "Requires React 19 — the provider uses React 19-only APIs (context-as-provider,\nref as a plain prop) and breaks on React 18.\n\nWrap your app once, in the root layout:\n  import { MotionProvider } from \"@/lib/motion\";\n  <MotionProvider>{children}</MotionProvider>\n\nThen spread a preset onto an element your markup already has. Presets are not\nre-exported from the barrel, so each one is imported from its own file:\n  import { Section } from \"@/lib/motion\";\n  import { fadeUp } from \"@/lib/motion/presets/fade-up\";\n  <Section {...fadeUp}>...</Section>\n\nThis command installs every preset. /r/fade-up.json and its siblings install one preset\neach and pull the engine in behind them.\n\nEvery tunable number lives in lib/motion/config.ts and is yours. To pull new presets later,\nre-run the same command against /r/motion-engine.json with --overwrite: it ships every file\nexcept your config, so your values survive the update."
+    },
+    {
+      "name": "motion-engine",
+      "type": "registry:lib",
+      "title": "Motion engine update",
+      "description": "Every engine file except the ones you own. Re-run with --overwrite to take new presets without losing your config.",
+      "dependencies": ["motion@^13.1.0"],
+      "files": [
+        {
+          "path": "src/lib/motion/index.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/index.ts"
+        },
+        {
+          "path": "src/lib/motion/preset-core.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/preset-core.ts"
+        },
+        {
+          "path": "src/lib/motion/elements.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/elements.ts"
+        },
+        {
+          "path": "src/lib/motion/provider.tsx",
+          "type": "registry:lib",
+          "target": "@lib/motion/provider.tsx"
+        },
+        {
+          "path": "src/lib/motion/presets/fade-up.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/fade-up.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/fade-down.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/fade-down.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/fade-left.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/fade-left.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/fade-right.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/fade-right.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/slide-up.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/slide-up.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/slide-down.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/slide-down.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/slide-left.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/slide-left.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/slide-right.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/slide-right.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/zoom-in.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/zoom-in.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/zoom-out.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/zoom-out.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/stagger-parent.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/stagger-parent.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/stagger-child.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/stagger-child.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/blur-in.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/blur-in.ts"
+        }
+      ]
+    },
+    {
+      "name": "motion-base",
+      "type": "registry:lib",
+      "title": "Motion engine, no presets",
+      "description": "The provider, the 97 HTML motion elements and the shared preset types. Every preset item pulls this in behind it, so you rarely install it directly.",
+      "dependencies": ["motion@^13.1.0"],
+      "files": [
+        {
+          "path": "src/lib/motion/index.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/index.ts"
+        },
+        {
+          "path": "src/lib/motion/config.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/config.ts"
+        },
+        {
+          "path": "src/lib/motion/preset-core.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/preset-core.ts"
         },
         {
           "path": "src/lib/motion/elements.ts",
@@ -40,37 +239,216 @@
           "type": "registry:ui",
           "target": "@ui/motion-ui.ts"
         }
-      ],
-      "docs": "Requires React 19 — the provider uses React 19-only APIs (context-as-provider,\nref as a plain prop) and breaks on React 18.\n\nWrap your app once, in the root layout:\n  import { MotionProvider } from \"@/lib/motion\";\n  <MotionProvider>{children}</MotionProvider>\n\nThen spread a preset onto an element your markup already has:\n  import { Section, fadeUp } from \"@/lib/motion\";\n  <Section {...fadeUp}>...</Section>\n\nEvery tunable number lives in lib/motion/config.ts and is yours. To pull new presets later,\nre-run the same command against /r/motion-engine.json with --overwrite: it ships every file\nexcept your config, so your values survive the update."
+      ]
     },
     {
-      "name": "motion-engine",
+      "name": "fade-up",
       "type": "registry:lib",
-      "title": "Motion engine update",
-      "description": "Every engine file except the ones you own. Re-run with --overwrite to take new presets without losing your config.",
-      "dependencies": ["motion@^13.1.0"],
+      "title": "fadeUp preset",
+      "description": "The fadeUp entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
+      "registryDependencies": [
+        "https://motion.asmitsah.dev/r/motion-base.json"
+      ],
       "files": [
         {
-          "path": "src/lib/motion/index.ts",
+          "path": "src/lib/motion/presets/fade-up.ts",
           "type": "registry:lib",
-          "target": "@lib/motion/index.ts"
-        },
-        {
-          "path": "src/lib/motion/presets.ts",
-          "type": "registry:lib",
-          "target": "@lib/motion/presets.ts"
-        },
-        {
-          "path": "src/lib/motion/elements.ts",
-          "type": "registry:lib",
-          "target": "@lib/motion/elements.ts"
-        },
-        {
-          "path": "src/lib/motion/provider.tsx",
-          "type": "registry:lib",
-          "target": "@lib/motion/provider.tsx"
+          "target": "@lib/motion/presets/fade-up.ts"
         }
-      ]
+      ],
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { fadeUp } from \"@/lib/motion/presets/fade-up\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours."
+    },
+    {
+      "name": "fade-down",
+      "type": "registry:lib",
+      "title": "fadeDown preset",
+      "description": "The fadeDown entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
+      "registryDependencies": [
+        "https://motion.asmitsah.dev/r/motion-base.json"
+      ],
+      "files": [
+        {
+          "path": "src/lib/motion/presets/fade-down.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/fade-down.ts"
+        }
+      ],
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { fadeDown } from \"@/lib/motion/presets/fade-down\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours."
+    },
+    {
+      "name": "fade-left",
+      "type": "registry:lib",
+      "title": "fadeLeft preset",
+      "description": "The fadeLeft entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
+      "registryDependencies": [
+        "https://motion.asmitsah.dev/r/motion-base.json"
+      ],
+      "files": [
+        {
+          "path": "src/lib/motion/presets/fade-left.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/fade-left.ts"
+        }
+      ],
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { fadeLeft } from \"@/lib/motion/presets/fade-left\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours."
+    },
+    {
+      "name": "fade-right",
+      "type": "registry:lib",
+      "title": "fadeRight preset",
+      "description": "The fadeRight entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
+      "registryDependencies": [
+        "https://motion.asmitsah.dev/r/motion-base.json"
+      ],
+      "files": [
+        {
+          "path": "src/lib/motion/presets/fade-right.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/fade-right.ts"
+        }
+      ],
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { fadeRight } from \"@/lib/motion/presets/fade-right\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours."
+    },
+    {
+      "name": "slide-up",
+      "type": "registry:lib",
+      "title": "slideUp preset",
+      "description": "The slideUp entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
+      "registryDependencies": [
+        "https://motion.asmitsah.dev/r/motion-base.json"
+      ],
+      "files": [
+        {
+          "path": "src/lib/motion/presets/slide-up.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/slide-up.ts"
+        }
+      ],
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { slideUp } from \"@/lib/motion/presets/slide-up\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours."
+    },
+    {
+      "name": "slide-down",
+      "type": "registry:lib",
+      "title": "slideDown preset",
+      "description": "The slideDown entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
+      "registryDependencies": [
+        "https://motion.asmitsah.dev/r/motion-base.json"
+      ],
+      "files": [
+        {
+          "path": "src/lib/motion/presets/slide-down.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/slide-down.ts"
+        }
+      ],
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { slideDown } from \"@/lib/motion/presets/slide-down\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours."
+    },
+    {
+      "name": "slide-left",
+      "type": "registry:lib",
+      "title": "slideLeft preset",
+      "description": "The slideLeft entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
+      "registryDependencies": [
+        "https://motion.asmitsah.dev/r/motion-base.json"
+      ],
+      "files": [
+        {
+          "path": "src/lib/motion/presets/slide-left.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/slide-left.ts"
+        }
+      ],
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { slideLeft } from \"@/lib/motion/presets/slide-left\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours."
+    },
+    {
+      "name": "slide-right",
+      "type": "registry:lib",
+      "title": "slideRight preset",
+      "description": "The slideRight entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
+      "registryDependencies": [
+        "https://motion.asmitsah.dev/r/motion-base.json"
+      ],
+      "files": [
+        {
+          "path": "src/lib/motion/presets/slide-right.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/slide-right.ts"
+        }
+      ],
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { slideRight } from \"@/lib/motion/presets/slide-right\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours."
+    },
+    {
+      "name": "zoom-in",
+      "type": "registry:lib",
+      "title": "zoomIn preset",
+      "description": "The zoomIn entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
+      "registryDependencies": [
+        "https://motion.asmitsah.dev/r/motion-base.json"
+      ],
+      "files": [
+        {
+          "path": "src/lib/motion/presets/zoom-in.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/zoom-in.ts"
+        }
+      ],
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { zoomIn } from \"@/lib/motion/presets/zoom-in\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours."
+    },
+    {
+      "name": "zoom-out",
+      "type": "registry:lib",
+      "title": "zoomOut preset",
+      "description": "The zoomOut entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
+      "registryDependencies": [
+        "https://motion.asmitsah.dev/r/motion-base.json"
+      ],
+      "files": [
+        {
+          "path": "src/lib/motion/presets/zoom-out.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/zoom-out.ts"
+        }
+      ],
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { zoomOut } from \"@/lib/motion/presets/zoom-out\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours."
+    },
+    {
+      "name": "stagger",
+      "type": "registry:lib",
+      "title": "stagger preset",
+      "description": "The stagger entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
+      "registryDependencies": [
+        "https://motion.asmitsah.dev/r/motion-base.json"
+      ],
+      "files": [
+        {
+          "path": "src/lib/motion/presets/stagger-parent.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/stagger-parent.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/stagger-child.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/stagger-child.ts"
+        }
+      ],
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { staggerParent } from \"@/lib/motion/presets/stagger-parent\";\n  import { staggerChild } from \"@/lib/motion/presets/stagger-child\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours."
+    },
+    {
+      "name": "blur-in",
+      "type": "registry:lib",
+      "title": "blurIn preset",
+      "description": "The blurIn entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
+      "registryDependencies": [
+        "https://motion.asmitsah.dev/r/motion-base.json"
+      ],
+      "files": [
+        {
+          "path": "src/lib/motion/presets/blur-in.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/blur-in.ts"
+        }
+      ],
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { blurIn } from \"@/lib/motion/presets/blur-in\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours."
     }
   ]
 }

@@ -19,10 +19,12 @@ const biome = path.join(root, "node_modules/@biomejs/biome/bin/biome");
 const registryFile = "scripts/registry.json";
 const outDir = path.join(root, "public", "r");
 const engineDir = "src/lib/motion";
+const presetDir = `${engineDir}/presets`;
+const docsFile = "src/lib/registry.ts";
 
 // `owner` is the whole update story: "theirs" files are written once and are structurally
 // absent from the motion-engine item, so no --overwrite can ever reach them.
-const engine = [
+const base = [
   {
     source: `${engineDir}/index.ts`,
     target: "@lib/motion/index.ts",
@@ -36,8 +38,8 @@ const engine = [
     owner: "theirs",
   },
   {
-    source: `${engineDir}/presets.ts`,
-    target: "@lib/motion/presets.ts",
+    source: `${engineDir}/preset-core.ts`,
+    target: "@lib/motion/preset-core.ts",
     type: "registry:lib",
     owner: "ours",
   },
@@ -60,6 +62,42 @@ const engine = [
     owner: "theirs",
   },
 ];
+
+function presetFile(module) {
+  return {
+    source: `${presetDir}/${module}.ts`,
+    target: `@lib/motion/presets/${module}.ts`,
+    type: "registry:lib",
+    owner: "ours",
+  };
+}
+
+// One item per docs page, one file per export: stagger reads as a single preset but ships the
+// parent and the child, because installing either alone animates nothing.
+const catalog = [
+  { name: "fade-up", title: "fadeUp", modules: ["fade-up"] },
+  { name: "fade-down", title: "fadeDown", modules: ["fade-down"] },
+  { name: "fade-left", title: "fadeLeft", modules: ["fade-left"] },
+  { name: "fade-right", title: "fadeRight", modules: ["fade-right"] },
+  { name: "slide-up", title: "slideUp", modules: ["slide-up"] },
+  { name: "slide-down", title: "slideDown", modules: ["slide-down"] },
+  { name: "slide-left", title: "slideLeft", modules: ["slide-left"] },
+  { name: "slide-right", title: "slideRight", modules: ["slide-right"] },
+  { name: "zoom-in", title: "zoomIn", modules: ["zoom-in"] },
+  { name: "zoom-out", title: "zoomOut", modules: ["zoom-out"] },
+  {
+    name: "stagger",
+    title: "stagger",
+    modules: ["stagger-parent", "stagger-child"],
+  },
+  { name: "blur-in", title: "blurIn", modules: ["blur-in"] },
+];
+
+const presetItems = new Set(catalog.map((item) => item.name));
+const presets = catalog.flatMap((item) => item.modules).map(presetFile);
+const engine = [...base, ...presets];
+
+const camel = (module) => module.replace(/-(.)/g, (_, ch) => ch.toUpperCase());
 
 const failures = [];
 
@@ -117,12 +155,22 @@ async function motionDependency() {
 }
 
 async function assertEngineIsFullyClaimed() {
-  const onDisk = await readdir(path.join(root, engineDir));
+  // Recursive since the presets moved into a subfolder — a flat readdir would report the
+  // folder itself as one unclaimed name and never look at the files inside it.
+  const onDisk = await readdir(path.join(root, engineDir), {
+    recursive: true,
+    withFileTypes: true,
+  });
   const claimed = new Set(engine.map((entry) => entry.source));
-  for (const name of onDisk) {
+  for (const entry of onDisk) {
+    if (!entry.isFile()) continue;
+    const source = path
+      .relative(root, path.join(entry.parentPath, entry.name))
+      .split(path.sep)
+      .join("/");
     require_(
-      claimed.has(`${engineDir}/${name}`),
-      `${engineDir}/${name} exists on disk but no registry item ships it — add it to \`engine\` with an owner.`,
+      claimed.has(source),
+      `${source} exists on disk but no registry item ships it — add it to \`base\` or \`catalog\`.`,
     );
   }
   for (const entry of engine) {
@@ -139,6 +187,20 @@ async function assertEngineIsFullyClaimed() {
 
 // Named, not derived from `owner` — mislabelling a file as ours is exactly the mistake
 // this has to catch, so it cannot read the label it is checking.
+function assertShipsNoConsumerFiles(item) {
+  for (const file of item.files ?? []) {
+    const landing = path.basename(file.target ?? file.path);
+    require_(
+      landing !== "config.ts",
+      `${item.name} ships config.ts — reinstalling it would overwrite every value the consumer tuned.`,
+    );
+    require_(
+      landing !== "motion-ui.ts",
+      `${item.name} ships motion-ui.ts — reinstalling it would overwrite the consumer's createMotion wiring.`,
+    );
+  }
+}
+
 function assertUpdateItemProtectsConsumerFiles(update) {
   require_(
     Boolean(update),
@@ -146,23 +208,53 @@ function assertUpdateItemProtectsConsumerFiles(update) {
   );
   if (!update) return;
 
-  for (const file of update.files ?? []) {
-    const landing = path.basename(file.target ?? file.path);
-    require_(
-      landing !== "config.ts",
-      "motion-engine ships config.ts — reinstalling it would overwrite every value the consumer tuned.",
-    );
-    require_(
-      landing !== "motion-ui.ts",
-      "motion-engine ships motion-ui.ts — reinstalling it would overwrite the consumer's createMotion wiring.",
-    );
-  }
+  assertShipsNoConsumerFiles(update);
+
+  const shipped = new Set((update.files ?? []).map((file) => file.path));
+  const missing = presets
+    .map((entry) => entry.source)
+    .filter((source) => !shipped.has(source));
   require_(
-    (update.files ?? []).some(
-      (file) => path.basename(file.path) === "presets.ts",
-    ),
-    "motion-engine does not ship presets.ts, so re-running it delivers no new presets.",
+    missing.length === 0,
+    `motion-engine does not ship ${missing.join(", ")}, so re-running it delivers no new presets.`,
   );
+}
+
+// A preset item pulls motion-base in behind it, and motion-base is where config.ts lives. A
+// preset that shipped its own copy would put a consumer file back on the routine install path.
+function assertPresetItemProtectsConsumerFiles(item) {
+  assertShipsNoConsumerFiles(item);
+  require_(
+    (item.registryDependencies ?? []).some((dependency) =>
+      dependency.endsWith("/r/motion-base.json"),
+    ),
+    `${item.name} does not depend on motion-base, so installing it alone lands presets with no engine under them.`,
+  );
+}
+
+// The docs render `/r/<slug>.json` as each preset page's install command. A slug with no item
+// behind it is a 404 on a public page, and an item no page names is an install nobody is told about.
+async function assertDocsAndItemsAgree() {
+  const source = await readFile(path.join(root, docsFile), "utf8");
+  const slugs = [...source.matchAll(/^ {4}slug: "([a-z-]+)",$/gm)].map(
+    (match) => match[1],
+  );
+  require_(
+    slugs.length > 0,
+    `${docsFile} exposed no preset slugs — the check below would pass on an empty list.`,
+  );
+
+  const names = new Set(catalog.map((item) => item.name));
+  for (const slug of slugs)
+    require_(
+      names.has(slug),
+      `${docsFile} documents "${slug}" but no registry item is named that, so its install command 404s.`,
+    );
+  for (const name of names)
+    require_(
+      slugs.includes(name),
+      `The ${name} item ships presets that ${docsFile} documents on no page.`,
+    );
 }
 
 async function assertContentMatchesDisk(item) {
@@ -179,6 +271,11 @@ async function build() {
   const check = process.argv.includes("--check");
   const dependency = await motionDependency();
   await assertEngineIsFullyClaimed();
+  await assertDocsAndItemsAgree();
+
+  // A bare registryDependencies name resolves against shadcn's own registry, never ours, so
+  // an item in this file has to be addressed by its full published URL.
+  const origin = siteOrigin();
 
   const items = [
     {
@@ -186,7 +283,7 @@ async function build() {
       type: "registry:lib",
       title: "Motion engine",
       description:
-        "A motion.dev provider, preset catalogue and the 97 HTML motion elements. Requires React 19. Every tunable number lives in one file you own.",
+        "A motion.dev provider, the whole preset catalogue and the 97 HTML motion elements. Requires React 19. Every tunable number lives in one file you own.",
       dependencies: [dependency],
       files: toFiles(engine),
       docs: [
@@ -197,9 +294,14 @@ async function build() {
         '  import { MotionProvider } from "@/lib/motion";',
         "  <MotionProvider>{children}</MotionProvider>",
         "",
-        "Then spread a preset onto an element your markup already has:",
-        '  import { Section, fadeUp } from "@/lib/motion";',
+        "Then spread a preset onto an element your markup already has. Presets are not",
+        "re-exported from the barrel, so each one is imported from its own file:",
+        '  import { Section } from "@/lib/motion";',
+        '  import { fadeUp } from "@/lib/motion/presets/fade-up";',
         "  <Section {...fadeUp}>...</Section>",
+        "",
+        "This command installs every preset. /r/fade-up.json and its siblings install one preset",
+        "each and pull the engine in behind them.",
         "",
         "Every tunable number lives in lib/motion/config.ts and is yours. To pull new presets later,",
         "re-run the same command against /r/motion-engine.json with --overwrite: it ships every file",
@@ -215,12 +317,39 @@ async function build() {
       dependencies: [dependency],
       files: toFiles(engine.filter((entry) => entry.owner === "ours")),
     },
+    {
+      name: "motion-base",
+      type: "registry:lib",
+      title: "Motion engine, no presets",
+      description:
+        "The provider, the 97 HTML motion elements and the shared preset types. Every preset item pulls this in behind it, so you rarely install it directly.",
+      dependencies: [dependency],
+      files: toFiles(base),
+    },
+    ...catalog.map((item) => ({
+      name: item.name,
+      type: "registry:lib",
+      title: `${item.title} preset`,
+      description: `The ${item.title} entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.`,
+      registryDependencies: [`${origin}/r/motion-base.json`],
+      files: toFiles(item.modules.map(presetFile)),
+      docs: [
+        "Import the preset from its own file — the barrel does not re-export presets:",
+        ...item.modules.map(
+          (module) =>
+            `  import { ${camel(module)} } from "@/lib/motion/presets/${module}";`,
+        ),
+        "",
+        "Elements and the provider come from @/lib/motion. Every tunable number lives in",
+        "lib/motion/config.ts and is yours.",
+      ].join("\n"),
+    })),
   ];
 
   const registry = {
     $schema: "https://ui.shadcn.com/schema/registry.json",
     name: "blaze-motion",
-    homepage: siteOrigin(),
+    homepage: origin,
     items,
   };
   registrySchema.parse(registry);
@@ -255,16 +384,18 @@ async function build() {
       await assertContentMatchesDisk(parsed);
       if (parsed.name === "motion-engine")
         assertUpdateItemProtectsConsumerFiles(parsed);
+      if (presetItems.has(parsed.name))
+        assertPresetItemProtectsConsumerFiles(parsed);
     }
     built.set(name, formatted(name, parsed));
   }
   await rm(work, { recursive: true, force: true });
 
-  require_(built.has("motion.json"), "shadcn build produced no motion.json.");
-  require_(
-    built.has("motion-engine.json"),
-    "shadcn build produced no motion-engine.json.",
-  );
+  for (const name of ["motion", "motion-engine", "motion-base", ...presetItems])
+    require_(
+      built.has(`${name}.json`),
+      `shadcn build produced no ${name}.json.`,
+    );
 
   if (failures.length) {
     for (const failure of failures) console.error(`  x ${failure}`);

@@ -1,11 +1,9 @@
 import { RiArrowRightLine } from "@remixicon/react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Callout } from "@/components/docs/callout";
 import { CodeBlock } from "@/components/docs/code-block";
 import { DocSection } from "@/components/docs/doc-section";
 import {
-  derivedSnippet,
   fadeUpSnippet,
   getConfigSnippet,
   overrideSnippet,
@@ -67,11 +65,6 @@ export default async function ComponentsPage() {
           <span className="font-mono">&quot;use client&quot;</span>, so a Server
           Component can import one as data.
         </p>
-        <Callout>
-          No element to spread onto means the animation is on the wrong element,
-          not that you need a div. A div added to carry an animation becomes the
-          flex or grid child instead of the real one.
-        </Callout>
       </DocSection>
 
       <DocSection id="customisation" title="Customisation">
@@ -88,13 +81,6 @@ export default async function ComponentsPage() {
           <h3 className="text-lg font-medium">Once — after the spread</h3>
           <CodeBlock code={overrideSnippet} />
         </div>
-
-        <div className="flex flex-col gap-4">
-          <h3 className="text-lg font-medium">
-            Repeatedly — in a file you own
-          </h3>
-          <CodeBlock code={derivedSnippet} lang="ts" />
-        </div>
       </DocSection>
 
       <DocSection id="catalog" title="Presets">
@@ -106,7 +92,7 @@ export default async function ComponentsPage() {
               className="group flex flex-col rounded-xl border bg-background p-6 transition-colors hover:bg-secondary/40"
             >
               <span className="flex items-center gap-2 font-mono text-base font-medium">
-                {preset.name}
+                {preset.title}
                 <RiArrowRightLine
                   aria-hidden
                   className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"

@@ -1,4 +1,5 @@
-import { Div, H2, P, slideUp } from "@/lib/motion";
+import { Div, H2, P } from "@/lib/motion";
+import { slideUp } from "@/lib/motion/presets/slide-up";
 
 const rows = [
   {

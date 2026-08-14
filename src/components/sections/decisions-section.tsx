@@ -1,12 +1,8 @@
-import {
-  fadeUp,
-  H2,
-  Li,
-  P,
-  staggerChild,
-  staggerParent,
-  Ul,
-} from "@/lib/motion";
+import { H2, Li, P, Ul } from "@/lib/motion";
+import { fadeUp } from "@/lib/motion/presets/fade-up";
+import { staggerChild } from "@/lib/motion/presets/stagger-child";
+import { staggerParent } from "@/lib/motion/presets/stagger-parent";
+import { cn } from "@/lib/utils";
 
 const decisions = [
   {
@@ -20,10 +16,6 @@ const decisions = [
   {
     title: "A Server Component can import it",
     body: 'The barrel carries no "use client". The client boundary is exactly elements.ts and provider.tsx, and both files say so in their header.',
-  },
-  {
-    title: "The prefix tells you what is safe above the fold",
-    body: "The fade presets write opacity:0 into the SSR HTML, so above the fold you use a slide or zoom preset: transform only, no opacity gate. staggerChild is opacity-gated the same way despite carrying no fade/slide/zoom prefix, so it belongs below the fold too. That call is made once, here, instead of per project.",
   },
   {
     title: "The feature bundle stays lazy",
@@ -40,7 +32,7 @@ export function DecisionsSection() {
     <section className="border-t py-20 md:py-24">
       <div className="mx-auto w-full max-w-primary px-4">
         <H2 {...fadeUp} className="text-2xl font-semibold tracking-tight">
-          Six decisions you stop making.
+          Five decisions you stop making.
         </H2>
         <P
           {...fadeUp}
@@ -52,11 +44,16 @@ export function DecisionsSection() {
           buried in a build step.
         </P>
         <Ul {...staggerParent} className="mt-8 grid gap-4 md:grid-cols-2">
-          {decisions.map((decision) => (
+          {decisions.map((decision, index) => (
             <Li
               key={decision.title}
               {...staggerChild}
-              className="rounded-xl border bg-background p-6"
+              className={cn(
+                "rounded-xl border bg-background p-6",
+                index === decisions.length - 1 &&
+                  decisions.length % 2 === 1 &&
+                  "md:col-span-2",
+              )}
             >
               <h3 className="text-base font-medium">{decision.title}</h3>
               <p className="mt-3 text-sm leading-6 text-muted-foreground">

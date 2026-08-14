@@ -14,7 +14,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   );
 }`;
 
-export const fadeUpSnippet = `import { Section, fadeUp } from "@/lib/motion";
+export const fadeUpSnippet = `import { Section } from "@/lib/motion";
+import { fadeUp } from "@/lib/motion/presets/fade-up";
 
 export function Pricing() {
   return (
@@ -36,7 +37,8 @@ export async function getConfigSnippet(): Promise<string> {
   return `${CONFIG_HEADER}\n${body}`.trim();
 }
 
-export const overrideSnippet = `import { Section, fadeUp } from "@/lib/motion";
+export const overrideSnippet = `import { Section } from "@/lib/motion";
+import { fadeUp } from "@/lib/motion/presets/fade-up";
 
 export function Hero() {
   return (
@@ -45,10 +47,5 @@ export function Hero() {
     </Section>
   );
 }`;
-
-export const derivedSnippet = `// lib/motion-extras.ts — yours, not the engine's
-import { type TargetPreset, fadeUp, withDelay } from "@/lib/motion";
-
-export const fadeUpLate: TargetPreset = withDelay(fadeUp, 0.15);`;
 
 export const runtimeInstallSnippet = `npm i motion@^13`;

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "zoom-out",
+  "title": "zoomOut preset",
+  "description": "The zoomOut entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
+  "registryDependencies": ["https://motion.asmitsah.dev/r/motion-base.json"],
+  "files": [
+    {
+      "path": "src/lib/motion/presets/zoom-out.ts",
+      "content": "import { rest, viewport, zoom } from \"../config\";\nimport { base, type TargetPreset } from \"../preset-core\";\n\nexport const zoomOut: TargetPreset = {\n  initial: { scale: zoom.out },\n  whileInView: { scale: rest.scale },\n  viewport,\n  transition: base,\n};\n",
+      "type": "registry:lib",
+      "target": "@lib/motion/presets/zoom-out.ts"
+    }
+  ],
+  "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { zoomOut } from \"@/lib/motion/presets/zoom-out\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.",
+  "type": "registry:lib"
+}

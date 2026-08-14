@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { BlurInDemo } from "@/components/demos/blur-in-demo";
 import { FadeDownDemo } from "@/components/demos/fade-down-demo";
 import { FadeLeftDemo } from "@/components/demos/fade-left-demo";
 import { FadeRightDemo } from "@/components/demos/fade-right-demo";
@@ -10,7 +11,26 @@ import { SlideUpDemo } from "@/components/demos/slide-up-demo";
 import { StaggerDemo } from "@/components/demos/stagger-demo";
 import { ZoomInDemo } from "@/components/demos/zoom-in-demo";
 import { ZoomOutDemo } from "@/components/demos/zoom-out-demo";
-import {
+import { type TargetPreset, type VariantPreset, viewport } from "@/lib/motion";
+import { blurIn } from "@/lib/motion/presets/blur-in";
+import { fadeDown } from "@/lib/motion/presets/fade-down";
+import { fadeLeft } from "@/lib/motion/presets/fade-left";
+import { fadeRight } from "@/lib/motion/presets/fade-right";
+import { fadeUp } from "@/lib/motion/presets/fade-up";
+import { slideDown } from "@/lib/motion/presets/slide-down";
+import { slideLeft } from "@/lib/motion/presets/slide-left";
+import { slideRight } from "@/lib/motion/presets/slide-right";
+import { slideUp } from "@/lib/motion/presets/slide-up";
+import { staggerChild } from "@/lib/motion/presets/stagger-child";
+import { staggerParent } from "@/lib/motion/presets/stagger-parent";
+import { zoomIn } from "@/lib/motion/presets/zoom-in";
+import { zoomOut } from "@/lib/motion/presets/zoom-out";
+import { SITE_URL } from "@/lib/seo";
+
+// The engine no longer has a module to enumerate, so this record is what PresetName is read
+// from: a preset file left out of it is invisible to the coverage check at the bottom.
+const catalog = {
+  blurIn,
   fadeDown,
   fadeLeft,
   fadeRight,
@@ -21,27 +41,21 @@ import {
   slideUp,
   staggerChild,
   staggerParent,
-  type TargetPreset,
-  type VariantPreset,
-  viewport,
   zoomIn,
   zoomOut,
-} from "@/lib/motion";
-import { SITE_URL } from "@/lib/seo";
+} satisfies Record<string, TargetPreset | VariantPreset>;
 
-type EngineModule = typeof import("@/lib/motion/presets");
+export type PresetName = keyof typeof catalog;
 
-export type PresetName = {
-  [K in keyof EngineModule]: EngineModule[K] extends
-    | TargetPreset
-    | VariantPreset
-    ? K
-    : never;
-}[keyof EngineModule];
+const modulePath = (name: PresetName) =>
+  `@/lib/motion/presets/${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
+
+const registryCommand = (item: string) =>
+  `npx shadcn@latest add ${SITE_URL}/r/${item}.json`;
 
 export const REGISTRY_ITEM = "motion";
 
-export const installCommand = `npx shadcn@latest add ${SITE_URL}/r/${REGISTRY_ITEM}.json`;
+export const installCommand = registryCommand(REGISTRY_ITEM);
 
 export type TargetRow = {
   key: string;
@@ -54,37 +68,33 @@ export type ConfigRow = { key: string; value: string; source: string };
 
 export type Demo = { component: ComponentType; file: string };
 
-export type CompanionEntry =
-  | {
-      role: "at-fold";
-      name: PresetName;
-      summary: string;
-      demo: Demo;
-      targets: TargetRow[];
-    }
-  | {
-      role: "other-half";
-      name: PresetName;
-      element: string;
-      summary: string;
-      targets: TargetRow[];
-      transition: ConfigRow[];
-    };
-
 export type PresetEntry = {
   slug: string;
-  name: PresetName;
-  element: string;
+  title: string;
+  exports: PresetName[];
   summary: string;
+  usage: string;
   demo: Demo;
   targets: TargetRow[];
   transition: ConfigRow[];
-  companion: CompanionEntry | null;
 };
+
+type Spread = { element: string; exportName: PresetName };
 
 const asRecord = (value: unknown) => (value ?? {}) as Record<string, unknown>;
 
+// These rows are public documentation built from data that is fully known at module load, so a
+// gap is a build failure rather than an em-dash or a literal "undefined" rendered into a table.
+function required<T>(value: T | undefined, message: string): T {
+  if (value === undefined) throw new Error(message);
+  return value;
+}
+
+const missingSource = (name: PresetName, key: string) =>
+  `registry: ${name} has no source token mapped for "${key}".`;
+
 function targetRows(
+  name: PresetName,
   preset: TargetPreset,
   sources: Record<string, string>,
 ): TargetRow[] {
@@ -94,23 +104,30 @@ function targetRows(
   return Object.keys(initial).map((key) => ({
     key,
     initial: String(initial[key]),
-    inView: String(inView[key]),
-    source: sources[key] ?? "—",
+    inView: String(
+      required(
+        inView[key],
+        `registry: ${name} sets "${key}" in initial but never resets it in whileInView.`,
+      ),
+    ),
+    source: required(sources[key], missingSource(name, key)),
   }));
 }
 
 function transitionRows(
+  name: PresetName,
   preset: TargetPreset,
   sources: Record<string, string>,
 ): ConfigRow[] {
   return Object.entries(asRecord(preset.transition)).map(([key, value]) => ({
     key,
     value: JSON.stringify(value),
-    source: sources[key] ?? "—",
+    source: required(sources[key], missingSource(name, key)),
   }));
 }
 
 function variantTargetRows(
+  name: PresetName,
   preset: VariantPreset,
   sources: Record<string, string>,
 ): TargetRow[] {
@@ -120,12 +137,18 @@ function variantTargetRows(
   return Object.keys(hidden).map((key) => ({
     key,
     initial: String(hidden[key]),
-    inView: String(visible[key]),
-    source: sources[key] ?? "—",
+    inView: String(
+      required(
+        visible[key],
+        `registry: ${name} sets "${key}" in the hidden variant but never resets it in visible.`,
+      ),
+    ),
+    source: required(sources[key], missingSource(name, key)),
   }));
 }
 
 function variantTransitionRows(
+  name: PresetName,
   preset: VariantPreset,
   sources: Record<string, string>,
 ): ConfigRow[] {
@@ -134,7 +157,7 @@ function variantTransitionRows(
   return Object.entries(asRecord(visible.transition)).map(([key, value]) => ({
     key,
     value: JSON.stringify(value),
-    source: sources[key] ?? "—",
+    source: required(sources[key], missingSource(name, key)),
   }));
 }
 
@@ -146,231 +169,312 @@ const viewportRows: ConfigRow[] = Object.entries(asRecord(viewport)).map(
   }),
 );
 
+function usageSnippet({ element, exportName }: Spread): string {
+  return `import { ${element} } from "@/lib/motion";
+import { ${exportName} } from "${modulePath(exportName)}";
+
+export function Features() {
+  return (
+    <${element} {...${exportName}} className="grid gap-6 md:grid-cols-3">
+      <FeatureCard title="Copy, do not install" />
+      <FeatureCard title="One file you own" />
+      <FeatureCard title="No wrappers" />
+    </${element}>
+  );
+}`;
+}
+
+function pairUsageSnippet(parent: Spread, child: Spread): string {
+  const elements = [parent.element, child.element]
+    .sort((left, right) => left.localeCompare(right))
+    .join(", ");
+
+  const presetImports = [parent.exportName, child.exportName]
+    .sort((left, right) => left.localeCompare(right))
+    .map((name) => `import { ${name} } from "${modulePath(name)}";`)
+    .join("\n");
+
+  return `import { ${elements} } from "@/lib/motion";
+${presetImports}
+
+export function Features() {
+  return (
+    <${parent.element} {...${parent.exportName}} className="grid gap-6 md:grid-cols-3">
+      {features.map((feature) => (
+        <${child.element} key={feature.title} {...${child.exportName}}>
+          <FeatureCard title={feature.title} />
+        </${child.element}>
+      ))}
+    </${parent.element}>
+  );
+}`;
+}
+
+const staggerUsage = pairUsageSnippet(
+  { element: "Ul", exportName: "staggerParent" },
+  { element: "Li", exportName: "staggerChild" },
+);
+
 export const presets = [
   {
     slug: "fade-up",
-    name: "fadeUp",
-    element: "Section",
+    title: "fadeUp",
+    exports: ["fadeUp"],
     summary:
-      "The headline entrance. Content fades in while travelling up into place as it enters the viewport, and the opacity key ships it invisible, so keep it below the fold.",
+      "The headline entrance. Content fades in from transparent while travelling up into its resting position as it enters the viewport.",
+    usage: usageSnippet({ element: "Section", exportName: "fadeUp" }),
     demo: { component: FadeUpDemo, file: "fade-up-demo.tsx" },
-    targets: targetRows(fadeUp, {
+    targets: targetRows("fadeUp", fadeUp, {
       opacity: "fade.from → fade.to",
       y: "travel.md → rest.y",
     }),
     transition: [
-      ...transitionRows(fadeUp, { duration: "duration.base", ease: "ease" }),
+      ...transitionRows("fadeUp", fadeUp, {
+        duration: "duration.base",
+        ease: "ease",
+      }),
       ...viewportRows,
     ],
-    companion: {
-      role: "at-fold",
-      name: "slideUp",
-      summary:
-        "The at-fold companion to fadeUp. Shorter travel, no opacity gate — the server-rendered text is legible before hydration.",
-      demo: { component: SlideUpDemo, file: "slide-up-demo.tsx" },
-      targets: targetRows(slideUp, { y: "travel.sm → rest.y" }),
-    },
   },
   {
     slug: "fade-down",
-    name: "fadeDown",
-    element: "Section",
+    title: "fadeDown",
+    exports: ["fadeDown"],
     summary:
-      "Starts above rest and fades in on the way down, which reads well for panels that belong to something overhead. It carries an opacity key, so it belongs below the fold.",
+      "Starts above its resting position and fades in on the way down, which reads well for panels that belong to something overhead.",
+    usage: usageSnippet({ element: "Section", exportName: "fadeDown" }),
     demo: { component: FadeDownDemo, file: "fade-down-demo.tsx" },
-    targets: targetRows(fadeDown, {
+    targets: targetRows("fadeDown", fadeDown, {
       opacity: "fade.from → fade.to",
       y: "-travel.md → rest.y",
     }),
     transition: [
-      ...transitionRows(fadeDown, { duration: "duration.base", ease: "ease" }),
+      ...transitionRows("fadeDown", fadeDown, {
+        duration: "duration.base",
+        ease: "ease",
+      }),
       ...viewportRows,
     ],
-    companion: {
-      role: "at-fold",
-      name: "slideDown",
-      summary:
-        "fadeDown without the opacity gate: the same downward settle over a shorter travel, with nothing hidden in the server HTML.",
-      demo: { component: SlideDownDemo, file: "slide-down-demo.tsx" },
-      targets: targetRows(slideDown, { y: "-travel.sm → rest.y" }),
-    },
   },
   {
     slug: "fade-left",
-    name: "fadeLeft",
-    element: "Section",
+    title: "fadeLeft",
+    exports: ["fadeLeft"],
     summary:
-      "Enters from the right and fades leftward into rest, suiting content that should read as arriving from off the right edge. Opacity-gated, so never at the fold.",
+      "Enters from the right and fades leftward into rest, suiting content that should read as arriving from off the right edge.",
+    usage: usageSnippet({ element: "Section", exportName: "fadeLeft" }),
     demo: { component: FadeLeftDemo, file: "fade-left-demo.tsx" },
-    targets: targetRows(fadeLeft, {
+    targets: targetRows("fadeLeft", fadeLeft, {
       opacity: "fade.from → fade.to",
       x: "travel.md → rest.x",
     }),
     transition: [
-      ...transitionRows(fadeLeft, { duration: "duration.base", ease: "ease" }),
+      ...transitionRows("fadeLeft", fadeLeft, {
+        duration: "duration.base",
+        ease: "ease",
+      }),
       ...viewportRows,
     ],
-    companion: {
-      role: "at-fold",
-      name: "slideLeft",
-      summary:
-        "The horizontal entrance in a form that survives JavaScript never arriving: a shorter leftward travel and no opacity key.",
-      demo: { component: SlideLeftDemo, file: "slide-left-demo.tsx" },
-      targets: targetRows(slideLeft, { x: "travel.sm → rest.x" }),
-    },
   },
   {
     slug: "fade-right",
-    name: "fadeRight",
-    element: "Section",
+    title: "fadeRight",
+    exports: ["fadeRight"],
     summary:
-      "The mirror of fadeLeft — it starts to the left and fades rightward into rest. Same opacity gate, same below-the-fold restriction.",
+      "The mirror of fadeLeft on the x axis: it starts to the left of rest and fades rightward into place.",
+    usage: usageSnippet({ element: "Section", exportName: "fadeRight" }),
     demo: { component: FadeRightDemo, file: "fade-right-demo.tsx" },
-    targets: targetRows(fadeRight, {
+    targets: targetRows("fadeRight", fadeRight, {
       opacity: "fade.from → fade.to",
       x: "-travel.md → rest.x",
     }),
     transition: [
-      ...transitionRows(fadeRight, { duration: "duration.base", ease: "ease" }),
+      ...transitionRows("fadeRight", fadeRight, {
+        duration: "duration.base",
+        ease: "ease",
+      }),
       ...viewportRows,
     ],
-    companion: {
-      role: "at-fold",
-      name: "slideRight",
-      summary:
-        "The rightward transform-only entrance. Use it wherever fadeRight would otherwise sit above the fold.",
-      demo: { component: SlideRightDemo, file: "slide-right-demo.tsx" },
-      targets: targetRows(slideRight, { x: "-travel.sm → rest.x" }),
-    },
+  },
+  {
+    slug: "slide-up",
+    title: "slideUp",
+    exports: ["slideUp"],
+    summary:
+      "Travels up into its resting position over a short offset, animating the y transform and nothing else.",
+    usage: usageSnippet({ element: "Section", exportName: "slideUp" }),
+    demo: { component: SlideUpDemo, file: "slide-up-demo.tsx" },
+    targets: targetRows("slideUp", slideUp, { y: "travel.sm → rest.y" }),
+    transition: [
+      ...transitionRows("slideUp", slideUp, {
+        duration: "duration.base",
+        ease: "ease",
+      }),
+      ...viewportRows,
+    ],
+  },
+  {
+    slug: "slide-down",
+    title: "slideDown",
+    exports: ["slideDown"],
+    summary:
+      "Starts above its resting position and settles down into place, animating the y transform and nothing else.",
+    usage: usageSnippet({ element: "Section", exportName: "slideDown" }),
+    demo: { component: SlideDownDemo, file: "slide-down-demo.tsx" },
+    targets: targetRows("slideDown", slideDown, { y: "-travel.sm → rest.y" }),
+    transition: [
+      ...transitionRows("slideDown", slideDown, {
+        duration: "duration.base",
+        ease: "ease",
+      }),
+      ...viewportRows,
+    ],
+  },
+  {
+    slug: "slide-left",
+    title: "slideLeft",
+    exports: ["slideLeft"],
+    summary:
+      "Enters from the right and travels leftward into rest, animating the x transform and nothing else.",
+    usage: usageSnippet({ element: "Section", exportName: "slideLeft" }),
+    demo: { component: SlideLeftDemo, file: "slide-left-demo.tsx" },
+    targets: targetRows("slideLeft", slideLeft, { x: "travel.sm → rest.x" }),
+    transition: [
+      ...transitionRows("slideLeft", slideLeft, {
+        duration: "duration.base",
+        ease: "ease",
+      }),
+      ...viewportRows,
+    ],
+  },
+  {
+    slug: "slide-right",
+    title: "slideRight",
+    exports: ["slideRight"],
+    summary:
+      "Enters from the left and travels rightward into rest, animating the x transform and nothing else.",
+    usage: usageSnippet({ element: "Section", exportName: "slideRight" }),
+    demo: { component: SlideRightDemo, file: "slide-right-demo.tsx" },
+    targets: targetRows("slideRight", slideRight, { x: "-travel.sm → rest.x" }),
+    transition: [
+      ...transitionRows("slideRight", slideRight, {
+        duration: "duration.base",
+        ease: "ease",
+      }),
+      ...viewportRows,
+    ],
   },
   {
     slug: "zoom-in",
-    name: "zoomIn",
-    element: "Section",
+    title: "zoomIn",
+    exports: ["zoomIn"],
     summary:
-      "Settles up from a slightly smaller scale to rest. Scale is a transform, so there is no opacity key and the element ships painted — safe above the fold.",
+      "Scales up from slightly smaller than rest until it settles at full size, animating scale and nothing else.",
+    usage: usageSnippet({ element: "Section", exportName: "zoomIn" }),
     demo: { component: ZoomInDemo, file: "zoom-in-demo.tsx" },
-    targets: targetRows(zoomIn, { scale: "zoom.in → rest.scale" }),
+    targets: targetRows("zoomIn", zoomIn, { scale: "zoom.in → rest.scale" }),
     transition: [
-      ...transitionRows(zoomIn, { duration: "duration.base", ease: "ease" }),
+      ...transitionRows("zoomIn", zoomIn, {
+        duration: "duration.base",
+        ease: "ease",
+      }),
       ...viewportRows,
     ],
-    companion: null,
   },
   {
     slug: "zoom-out",
-    name: "zoomOut",
-    element: "Section",
+    title: "zoomOut",
+    exports: ["zoomOut"],
     summary:
-      "Eases down from a slightly larger scale to rest, reading as a recede rather than a growth. Transform only, so it is safe above the fold too.",
+      "Eases down from slightly larger than rest to full size, reading as a recede rather than a growth.",
+    usage: usageSnippet({ element: "Section", exportName: "zoomOut" }),
     demo: { component: ZoomOutDemo, file: "zoom-out-demo.tsx" },
-    targets: targetRows(zoomOut, { scale: "zoom.out → rest.scale" }),
+    targets: targetRows("zoomOut", zoomOut, { scale: "zoom.out → rest.scale" }),
     transition: [
-      ...transitionRows(zoomOut, { duration: "duration.base", ease: "ease" }),
+      ...transitionRows("zoomOut", zoomOut, {
+        duration: "duration.base",
+        ease: "ease",
+      }),
       ...viewportRows,
     ],
-    companion: null,
   },
   {
     slug: "stagger",
-    name: "staggerParent",
-    element: "Ul",
+    title: "stagger",
+    exports: ["staggerParent", "staggerChild"],
     summary:
-      "A list that lands one item at a time. staggerParent animates nothing itself — it names the hidden and visible variants its children inherit, and the step between them. staggerChild is the other half, and it is the opacity-gated one, so the list belongs below the fold.",
+      "A list that lands one item at a time. staggerParent animates nothing itself — it names the hidden and visible variants its children inherit and the step between them — while staggerChild carries the opacity and y each item plays, and does nothing spread on an element with no staggerParent above it.",
+    usage: staggerUsage,
     demo: { component: StaggerDemo, file: "stagger-demo.tsx" },
-    targets: variantTargetRows(staggerParent, {}),
+    targets: variantTargetRows("staggerChild", staggerChild, {
+      opacity: "fade.from → fade.to",
+      y: "travel.sm → rest.y",
+    }),
     transition: [
-      ...variantTransitionRows(staggerParent, {
+      ...variantTransitionRows("staggerParent", staggerParent, {
         staggerChildren: "staggerStep",
       }),
-      ...viewportRows,
-    ],
-    companion: {
-      role: "other-half",
-      name: "staggerChild",
-      element: "Li",
-      summary:
-        "The half that moves. staggerChild carries no initial and no whileInView of its own — the parent's variant drives it — so spreading it on an element with no staggerParent above it does nothing at all. Its hidden variant sets opacity to fade.from, which is an opacity gate the fade / slide / zoom prefixes are supposed to advertise and this name does not. Its timing is duration.fast, not the duration.base every target preset shares.",
-      targets: variantTargetRows(staggerChild, {
-        opacity: "fade.from → fade.to",
-        y: "travel.sm → rest.y",
-      }),
-      transition: variantTransitionRows(staggerChild, {
+      ...variantTransitionRows("staggerChild", staggerChild, {
         duration: "duration.fast",
         ease: "ease",
       }),
-    },
+      ...viewportRows,
+    ],
+  },
+  {
+    slug: "blur-in",
+    title: "blurIn",
+    exports: ["blurIn"],
+    summary:
+      "blurIn resolves a blur filter to zero while fading in from transparent, so its text is present in the server-rendered markup but unreadable until the animation runs.",
+    usage: usageSnippet({ element: "Section", exportName: "blurIn" }),
+    demo: { component: BlurInDemo, file: "blur-in-demo.tsx" },
+    targets: targetRows("blurIn", blurIn, {
+      opacity: "fade.from → fade.to",
+      filter: "blur.from → blur.to",
+    }),
+    transition: [
+      ...transitionRows("blurIn", blurIn, {
+        duration: "duration.base",
+        ease: "ease",
+      }),
+      ...viewportRows,
+    ],
   },
 ] satisfies PresetEntry[];
 
-type DocumentedName =
-  | (typeof presets)[number]["name"]
-  | NonNullable<(typeof presets)[number]["companion"]>["name"];
+type CoveredName = (typeof presets)[number]["exports"][number];
 
-// Deliberately empty: this satisfies constraint fails if any exported preset lacks a doc entry.
-// Deleting this removes the only check that enforces documentation coverage.
-export const undocumentedPresets = {} satisfies Record<
-  Exclude<PresetName, DocumentedName>,
-  string
->;
+// A gap here is a real type error, not prose: the tuple names the export missing from every entry's `exports`.
+type PresetCoverage = [PresetName] extends [CoveredName]
+  ? true
+  : ["missing preset coverage for", Exclude<PresetName, CoveredName>];
+
+export const presetCoverage: PresetCoverage = true;
 
 export function getPreset(slug: string): PresetEntry | undefined {
   return presets.find((preset) => preset.slug === slug);
 }
 
-export function usageSnippet(entry: {
-  name: string;
-  element: string;
-  companion: CompanionEntry | null;
-}) {
-  const companion = entry.companion;
-
-  if (companion?.role === "other-half") {
-    const imported = [
-      entry.element,
-      companion.element,
-      entry.name,
-      companion.name,
-    ]
-      .sort((left, right) => left.localeCompare(right))
-      .join(", ");
-
-    return `import { ${imported} } from "@/lib/motion";
-
-export function Features() {
-  return (
-    <${entry.element} {...${entry.name}} className="grid gap-6 md:grid-cols-3">
-      {features.map((feature) => (
-        <${companion.element} key={feature.title} {...${companion.name}}>
-          <FeatureCard title={feature.title} />
-        </${companion.element}>
-      ))}
-    </${entry.element}>
-  );
-}`;
-  }
-
-  return `import { ${entry.element}, ${entry.name} } from "@/lib/motion";
-
-export function Features() {
-  return (
-    <${entry.element} {...${entry.name}} className="grid gap-6 md:grid-cols-3">
-      <FeatureCard title="Copy, do not install" />
-      <FeatureCard title="One file you own" />
-      <FeatureCard title="No wrappers" />
-    </${entry.element}>
-  );
-}`;
+// Every slug is also a registry item name; build-registry.mjs asserts the two lists match, so
+// this cannot resolve to a URL that 404s.
+export function presetInstallCommand(preset: PresetEntry): string {
+  return registryCommand(preset.slug);
 }
 
 export type NavItem = { title: string; href: string };
 export type NavGroup = { title: string; items: NavItem[] };
 
+const navLink = (preset: PresetEntry): NavItem => ({
+  title: preset.title,
+  href: `/components/${preset.slug}`,
+});
+
 export const docsNav: NavGroup[] = [
   {
     title: "Getting started",
     items: [
-      { title: "Overview", href: "/components" },
+      { title: "Overview", href: "/components#overview" },
       { title: "Setup", href: "/components#setup" },
       { title: "Usage", href: "/components#usage" },
       { title: "Customisation", href: "/components#customisation" },
@@ -378,9 +482,6 @@ export const docsNav: NavGroup[] = [
   },
   {
     title: "Presets",
-    items: presets.map((preset) => ({
-      title: preset.name,
-      href: `/components/${preset.slug}`,
-    })),
+    items: presets.map(navLink),
   },
 ];

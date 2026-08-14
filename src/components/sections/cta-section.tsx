@@ -1,7 +1,8 @@
 import { RiArrowRightLine } from "@remixicon/react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
-import { Div, fadeUp, H2, P } from "@/lib/motion";
+import { Div, H2, P } from "@/lib/motion";
+import { fadeUp } from "@/lib/motion/presets/fade-up";
 
 export function CtaSection() {
   return (

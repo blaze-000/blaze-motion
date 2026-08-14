@@ -12,9 +12,23 @@ const TEMPLATE_FILE = "src/components/ui/motion-ui.ts";
 
 export async function ManualInstall() {
   // Listed from disk so the file list cannot fall behind the engine it describes.
-  const engineFiles = await readdir(path.join(process.cwd(), ENGINE_DIR));
+  const engineDir = path.join(process.cwd(), ENGINE_DIR);
+  const entries = await readdir(engineDir, {
+    recursive: true,
+    withFileTypes: true,
+  });
   const files = [
-    ...engineFiles.map((file) => `${ENGINE_DIR}/${file}`),
+    ...entries
+      .filter((entry) => entry.isFile())
+      .map((entry) =>
+        path
+          .join(
+            ENGINE_DIR,
+            path.relative(engineDir, path.join(entry.parentPath, entry.name)),
+          )
+          .split(path.sep)
+          .join("/"),
+      ),
     TEMPLATE_FILE,
   ];
 

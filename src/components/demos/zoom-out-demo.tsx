@@ -1,4 +1,5 @@
-import { rest, Section, zoom, zoomOut } from "@/lib/motion";
+import { rest, Section, zoom } from "@/lib/motion";
+import { zoomOut } from "@/lib/motion/presets/zoom-out";
 
 export function ZoomOutDemo() {
   return (
@@ -6,7 +7,7 @@ export function ZoomOutDemo() {
       {...zoomOut}
       className="w-full max-w-md rounded-xl border bg-background p-6 md:p-8"
     >
-      <p className="text-sm text-muted-foreground">Above the fold</p>
+      <p className="text-sm text-muted-foreground">Scale only</p>
       <p className="mt-2 text-2xl font-semibold tracking-tight">
         Eases down from {zoom.out} to {rest.scale}.
       </p>

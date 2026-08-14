@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "stagger",
+  "title": "stagger preset",
+  "description": "The stagger entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
+  "registryDependencies": ["https://motion.asmitsah.dev/r/motion-base.json"],
+  "files": [
+    {
+      "path": "src/lib/motion/presets/stagger-parent.ts",
+      "content": "import { staggerStep, viewport } from \"../config\";\nimport type { VariantPreset } from \"../preset-core\";\n\nexport const staggerParent: VariantPreset = {\n  initial: \"hidden\",\n  whileInView: \"visible\",\n  viewport,\n  variants: {\n    hidden: {},\n    visible: { transition: { staggerChildren: staggerStep } },\n  },\n};\n",
+      "type": "registry:lib",
+      "target": "@lib/motion/presets/stagger-parent.ts"
+    },
+    {
+      "path": "src/lib/motion/presets/stagger-child.ts",
+      "content": "import { fade, rest, travel } from \"../config\";\nimport { quick, type VariantPreset } from \"../preset-core\";\n\nexport const staggerChild: VariantPreset = {\n  variants: {\n    hidden: { opacity: fade.from, y: travel.sm },\n    visible: { opacity: fade.to, y: rest.y, transition: quick },\n  },\n};\n",
+      "type": "registry:lib",
+      "target": "@lib/motion/presets/stagger-child.ts"
+    }
+  ],
+  "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { staggerParent } from \"@/lib/motion/presets/stagger-parent\";\n  import { staggerChild } from \"@/lib/motion/presets/stagger-child\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.",
+  "type": "registry:lib"
+}

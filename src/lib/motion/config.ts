@@ -20,6 +20,8 @@ export const fade = { from: 0, to: 1 } as const;
 
 export const zoom = { in: 0.94, out: 1.06 } as const;
 
+export const blur = { from: 8, to: 0 } as const;
+
 export const rest = { x: 0, y: 0, scale: 1 } as const;
 
 // `amount` must be "some", never a number — a numeric threshold leaves a taller-than-viewport

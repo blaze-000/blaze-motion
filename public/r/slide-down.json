@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "slide-down",
+  "title": "slideDown preset",
+  "description": "The slideDown entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
+  "registryDependencies": ["https://motion.asmitsah.dev/r/motion-base.json"],
+  "files": [
+    {
+      "path": "src/lib/motion/presets/slide-down.ts",
+      "content": "import { rest, travel, viewport } from \"../config\";\nimport { base, type TargetPreset } from \"../preset-core\";\n\nexport const slideDown: TargetPreset = {\n  initial: { y: -travel.sm },\n  whileInView: { y: rest.y },\n  viewport,\n  transition: base,\n};\n",
+      "type": "registry:lib",
+      "target": "@lib/motion/presets/slide-down.ts"
+    }
+  ],
+  "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { slideDown } from \"@/lib/motion/presets/slide-down\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.",
+  "type": "registry:lib"
+}
