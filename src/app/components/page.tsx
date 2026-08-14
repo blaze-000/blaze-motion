@@ -4,17 +4,15 @@ import Link from "next/link";
 import { CodeBlock } from "@/components/docs/code-block";
 import { DocSection } from "@/components/docs/doc-section";
 import {
-  configAdditionsSnippet,
   customPresetSnippet,
   delaySnippet,
   fadeUpSnippet,
-  getConfigMigration,
   getConfigSnippet,
   overrideSnippet,
   providerSnippet,
 } from "@/components/docs/snippets";
 import { Step, Steps } from "@/components/docs/steps";
-import { installCommand, presets, updateCommand } from "@/lib/registry";
+import { installCommand, presets } from "@/lib/registry";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -26,7 +24,6 @@ export const metadata: Metadata = pageMetadata({
 
 export default async function ComponentsPage() {
   const configSnippet = await getConfigSnippet();
-  const migration = await getConfigMigration();
   return (
     <div className="flex flex-col gap-16">
       <header id="overview" className="scroll-mt-24">
@@ -116,37 +113,6 @@ export default async function ComponentsPage() {
           <span className="font-mono">staggerChild</span> are.
         </p>
         <CodeBlock code={customPresetSnippet} lang="ts" />
-      </DocSection>
-
-      <DocSection id="updating" title="Updating">
-        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-          Ships every engine file except{" "}
-          <span className="font-mono">{migration.target}</span>, which stays
-          yours.
-        </p>
-        <CodeBlock code={updateCommand} lang="bash" />
-
-        {migration.additions.length ? (
-          <div className="flex flex-col gap-4">
-            <h3 className="text-lg font-medium">
-              New values for{" "}
-              <span className="font-mono">{migration.target}</span>
-            </h3>
-            <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-              The command above never ships that file, so these lines go into
-              your copy by hand.
-            </p>
-            <CodeBlock
-              code={configAdditionsSnippet(migration.additions)}
-              lang="ts"
-            />
-          </div>
-        ) : (
-          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-            Every value the current presets read is already in the copy you
-            installed. Nothing to paste.
-          </p>
-        )}
       </DocSection>
 
       <DocSection id="catalog" title="Presets">

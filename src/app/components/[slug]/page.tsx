@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { CodeBlock, DemoSource } from "@/components/docs/code-block";
 import { DocSection } from "@/components/docs/doc-section";
 import { DocTabs } from "@/components/docs/doc-tabs";
-import { ManualInstall } from "@/components/docs/manual-install";
 import { PreviewFrame } from "@/components/docs/preview-frame";
 import { ConfigTable, TargetTable } from "@/components/docs/props-table";
 import {
@@ -76,22 +75,7 @@ export default async function PresetPage({
       </DocSection>
 
       <DocSection id="installation" title="Installation">
-        <DocTabs
-          tabs={[
-            {
-              value: "cli",
-              label: "CLI",
-              content: (
-                <CodeBlock code={presetInstallCommand(preset)} lang="bash" />
-              ),
-            },
-            {
-              value: "manual",
-              label: "Manual",
-              content: <ManualInstall />,
-            },
-          ]}
-        />
+        <CodeBlock code={presetInstallCommand(preset)} lang="bash" />
       </DocSection>
 
       <DocSection id="props" title="Props and tokens">

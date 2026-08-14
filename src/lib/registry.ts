@@ -55,11 +55,7 @@ const registryCommand = (item: string) =>
 
 export const REGISTRY_ITEM = "motion";
 
-export const ENGINE_ITEM = "motion-engine";
-
 export const installCommand = registryCommand(REGISTRY_ITEM);
-
-export const updateCommand = `${registryCommand(ENGINE_ITEM)} --overwrite`;
 
 export type TargetRow = {
   key: string;
@@ -540,7 +536,6 @@ export const docsNav: NavGroup[] = [
       { title: "Usage", href: "/components#usage" },
       { title: "Customisation", href: "/components#customisation" },
       { title: "Your own presets", href: "/components#authoring" },
-      { title: "Updating", href: "/components#updating" },
     ],
   },
   {
