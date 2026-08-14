@@ -55,12 +55,17 @@ const registryCommand = (item: string) =>
 
 export const REGISTRY_ITEM = "motion";
 
+export const ENGINE_ITEM = "motion-engine";
+
 export const installCommand = registryCommand(REGISTRY_ITEM);
+
+export const updateCommand = `${registryCommand(ENGINE_ITEM)} --overwrite`;
 
 export type TargetRow = {
   key: string;
   initial: string;
   inView: string;
+  reducedMotion: string;
   source: string;
 };
 
@@ -93,6 +98,44 @@ function required<T>(value: T | undefined, message: string): T {
 const missingSource = (name: PresetName, key: string) =>
   `registry: ${name} has no source token mapped for "${key}".`;
 
+// motion-dom's `positionalKeys`, copied because no resolvable entry point exports it: a
+// reduced-motion preference cuts these to their target and animates every other key.
+const POSITIONAL_KEYS = new Set([
+  "width",
+  "height",
+  "top",
+  "left",
+  "right",
+  "bottom",
+  "transformPerspective",
+  "x",
+  "y",
+  "z",
+  "translateX",
+  "translateY",
+  "translateZ",
+  "scale",
+  "scaleX",
+  "scaleY",
+  "rotate",
+  "rotateX",
+  "rotateY",
+  "rotateZ",
+  "skew",
+  "skewX",
+  "skewY",
+]);
+
+const NON_POSITIONAL_KEYS = new Set(["opacity", "filter"]);
+
+function underReducedMotion(name: PresetName, key: string): string {
+  if (POSITIONAL_KEYS.has(key)) return "Instant";
+  if (NON_POSITIONAL_KEYS.has(key)) return "Animates";
+  throw new Error(
+    `registry: ${name} animates "${key}", which appears in neither the positionalKeys copy nor the keys known to survive a reduced-motion preference. Check motion-dom's keys-position.mjs and classify it.`,
+  );
+}
+
 function targetRows(
   name: PresetName,
   preset: TargetPreset,
@@ -110,6 +153,7 @@ function targetRows(
         `registry: ${name} sets "${key}" in initial but never resets it in whileInView.`,
       ),
     ),
+    reducedMotion: underReducedMotion(name, key),
     source: required(sources[key], missingSource(name, key)),
   }));
 }
@@ -143,6 +187,7 @@ function variantTargetRows(
         `registry: ${name} sets "${key}" in the hidden variant but never resets it in visible.`,
       ),
     ),
+    reducedMotion: underReducedMotion(name, key),
     source: required(sources[key], missingSource(name, key)),
   }));
 }
@@ -403,7 +448,7 @@ export const presets = [
     title: "stagger",
     exports: ["staggerParent", "staggerChild"],
     summary:
-      "A list that lands one item at a time. staggerParent animates nothing itself — it names the hidden and visible variants its children inherit and the step between them — while staggerChild carries the opacity and y each item plays, and does nothing spread on an element with no staggerParent above it.",
+      "A pair that lands a list one item at a time: staggerParent times the sequence, staggerChild plays each item. The parent animates nothing of its own — it names the hidden and visible variants its children inherit and the step between them. The child carries the opacity and y, and needs a parent above it.",
     usage: staggerUsage,
     demo: { component: StaggerDemo, file: "stagger-demo.tsx" },
     targets: variantTargetRows("staggerChild", staggerChild, {
@@ -426,7 +471,7 @@ export const presets = [
     title: "blurIn",
     exports: ["blurIn"],
     summary:
-      "blurIn resolves a blur filter to zero while fading in from transparent, so its text is present in the server-rendered markup but unreadable until the animation runs.",
+      "Resolves a blur filter to zero while fading in from transparent, so the content settles into focus instead of travelling from a direction.",
     usage: usageSnippet({ element: "Section", exportName: "blurIn" }),
     demo: { component: BlurInDemo, file: "blur-in-demo.tsx" },
     targets: targetRows("blurIn", blurIn, {
@@ -456,6 +501,22 @@ export function getPreset(slug: string): PresetEntry | undefined {
   return presets.find((preset) => preset.slug === slug);
 }
 
+const META_DESCRIPTION_MAX = 160;
+
+// Whole sentences only, so a search result or a social card never ends mid-thought.
+export function metaDescription(summary: string): string {
+  const sentences = summary.match(/[^.]+\./g) ?? [summary];
+  let description = (sentences[0] ?? summary).trim();
+
+  for (const sentence of sentences.slice(1)) {
+    const extended = `${description} ${sentence.trim()}`;
+    if (extended.length > META_DESCRIPTION_MAX) break;
+    description = extended;
+  }
+
+  return description;
+}
+
 // Every slug is also a registry item name; build-registry.mjs asserts the two lists match, so
 // this cannot resolve to a URL that 404s.
 export function presetInstallCommand(preset: PresetEntry): string {
@@ -478,6 +539,8 @@ export const docsNav: NavGroup[] = [
       { title: "Setup", href: "/components#setup" },
       { title: "Usage", href: "/components#usage" },
       { title: "Customisation", href: "/components#customisation" },
+      { title: "Your own presets", href: "/components#authoring" },
+      { title: "Updating", href: "/components#updating" },
     ],
   },
   {

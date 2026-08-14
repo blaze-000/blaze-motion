@@ -6,7 +6,12 @@ import { DocTabs } from "@/components/docs/doc-tabs";
 import { ManualInstall } from "@/components/docs/manual-install";
 import { PreviewFrame } from "@/components/docs/preview-frame";
 import { ConfigTable, TargetTable } from "@/components/docs/props-table";
-import { getPreset, presetInstallCommand, presets } from "@/lib/registry";
+import {
+  getPreset,
+  metaDescription,
+  presetInstallCommand,
+  presets,
+} from "@/lib/registry";
 import { pageMetadata } from "@/lib/seo";
 
 export const dynamicParams = false;
@@ -23,7 +28,7 @@ export async function generateMetadata({
   if (!preset) return {};
   return pageMetadata({
     title: `${preset.title} — entrance preset`,
-    description: preset.summary,
+    description: metaDescription(preset.summary),
     path: `/components/${preset.slug}`,
   });
 }

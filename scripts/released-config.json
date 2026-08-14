@@ -1,0 +1,17 @@
+{
+  "preamble": [
+    "import type { ViewportOptions } from \"motion/react\";",
+    "type CubicBezier = [number, number, number, number];"
+  ],
+  "tokens": {
+    "duration": "export const duration = {\n  fast: 0.35,\n  base: 0.55,\n} as const;",
+    "travel": "export const travel = { sm: 16, md: 28 } as const;",
+    "staggerStep": "export const staggerStep = 0.08;",
+    "ease": "export const ease: CubicBezier = [0.16, 1, 0.3, 1];",
+    "fade": "export const fade = { from: 0, to: 1 } as const;",
+    "zoom": "export const zoom = { in: 0.94, out: 1.06 } as const;",
+    "blur": "export const blur = { from: 8, to: 0 } as const;",
+    "rest": "export const rest = { x: 0, y: 0, scale: 1 } as const;",
+    "viewport": "// `amount` must be \"some\", never a number — a numeric threshold leaves a taller-than-viewport\n// element stuck at its initial state forever.\nexport const viewport: ViewportOptions = {\n  once: true,\n  amount: \"some\",\n  margin: \"0px 0px -12% 0px\",\n};"
+  }
+}

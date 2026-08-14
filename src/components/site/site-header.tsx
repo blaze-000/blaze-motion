@@ -1,5 +1,9 @@
+import { RiGithubFill } from "@remixicon/react";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/site/theme-toggle";
+import { buttonVariants } from "@/components/ui/button";
+import { SOURCE_URL } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
   return (
@@ -18,6 +22,17 @@ export function SiteHeader() {
           >
             Components
           </Link>
+          {SOURCE_URL && (
+            <Link
+              href={SOURCE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}
+            >
+              <RiGithubFill aria-hidden="true" />
+              <span className="sr-only">View source on GitHub</span>
+            </Link>
+          )}
           <ThemeToggle />
         </nav>
       </div>

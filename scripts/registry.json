@@ -256,7 +256,7 @@
           "target": "@lib/motion/presets/fade-up.ts"
         }
       ],
-      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { fadeUp } from \"@/lib/motion/presets/fade-up\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours."
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { fadeUp } from \"@/lib/motion/presets/fade-up\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config."
     },
     {
       "name": "fade-down",
@@ -273,7 +273,7 @@
           "target": "@lib/motion/presets/fade-down.ts"
         }
       ],
-      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { fadeDown } from \"@/lib/motion/presets/fade-down\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours."
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { fadeDown } from \"@/lib/motion/presets/fade-down\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config."
     },
     {
       "name": "fade-left",
@@ -290,7 +290,7 @@
           "target": "@lib/motion/presets/fade-left.ts"
         }
       ],
-      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { fadeLeft } from \"@/lib/motion/presets/fade-left\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours."
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { fadeLeft } from \"@/lib/motion/presets/fade-left\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config."
     },
     {
       "name": "fade-right",
@@ -307,7 +307,7 @@
           "target": "@lib/motion/presets/fade-right.ts"
         }
       ],
-      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { fadeRight } from \"@/lib/motion/presets/fade-right\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours."
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { fadeRight } from \"@/lib/motion/presets/fade-right\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config."
     },
     {
       "name": "slide-up",
@@ -324,7 +324,7 @@
           "target": "@lib/motion/presets/slide-up.ts"
         }
       ],
-      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { slideUp } from \"@/lib/motion/presets/slide-up\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours."
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { slideUp } from \"@/lib/motion/presets/slide-up\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config."
     },
     {
       "name": "slide-down",
@@ -341,7 +341,7 @@
           "target": "@lib/motion/presets/slide-down.ts"
         }
       ],
-      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { slideDown } from \"@/lib/motion/presets/slide-down\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours."
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { slideDown } from \"@/lib/motion/presets/slide-down\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config."
     },
     {
       "name": "slide-left",
@@ -358,7 +358,7 @@
           "target": "@lib/motion/presets/slide-left.ts"
         }
       ],
-      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { slideLeft } from \"@/lib/motion/presets/slide-left\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours."
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { slideLeft } from \"@/lib/motion/presets/slide-left\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config."
     },
     {
       "name": "slide-right",
@@ -375,7 +375,7 @@
           "target": "@lib/motion/presets/slide-right.ts"
         }
       ],
-      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { slideRight } from \"@/lib/motion/presets/slide-right\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours."
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { slideRight } from \"@/lib/motion/presets/slide-right\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config."
     },
     {
       "name": "zoom-in",
@@ -392,7 +392,7 @@
           "target": "@lib/motion/presets/zoom-in.ts"
         }
       ],
-      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { zoomIn } from \"@/lib/motion/presets/zoom-in\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours."
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { zoomIn } from \"@/lib/motion/presets/zoom-in\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config."
     },
     {
       "name": "zoom-out",
@@ -409,7 +409,7 @@
           "target": "@lib/motion/presets/zoom-out.ts"
         }
       ],
-      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { zoomOut } from \"@/lib/motion/presets/zoom-out\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours."
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { zoomOut } from \"@/lib/motion/presets/zoom-out\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config."
     },
     {
       "name": "stagger",
@@ -431,7 +431,7 @@
           "target": "@lib/motion/presets/stagger-child.ts"
         }
       ],
-      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { staggerParent } from \"@/lib/motion/presets/stagger-parent\";\n  import { staggerChild } from \"@/lib/motion/presets/stagger-child\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours."
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { staggerParent } from \"@/lib/motion/presets/stagger-parent\";\n  import { staggerChild } from \"@/lib/motion/presets/stagger-child\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config."
     },
     {
       "name": "blur-in",
@@ -448,7 +448,7 @@
           "target": "@lib/motion/presets/blur-in.ts"
         }
       ],
-      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { blurIn } from \"@/lib/motion/presets/blur-in\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours."
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { blurIn } from \"@/lib/motion/presets/blur-in\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config."
     }
   ]
 }

@@ -26,7 +26,15 @@ function Table({ head, children }: { head: string[]; children: ReactNode }) {
 
 export function TargetTable({ rows }: { rows: TargetRow[] }) {
   return (
-    <Table head={["Property", "Initial", "In view", "Reads from config.ts"]}>
+    <Table
+      head={[
+        "Property",
+        "Initial",
+        "In view",
+        "Reduced motion",
+        "Reads from config.ts",
+      ]}
+    >
       {rows.map((row) => (
         <tr key={row.key} className="border-t">
           <td className="px-4 py-3 font-mono whitespace-nowrap">{row.key}</td>
@@ -36,6 +44,7 @@ export function TargetTable({ rows }: { rows: TargetRow[] }) {
           <td className="px-4 py-3 font-mono whitespace-nowrap">
             {row.inView}
           </td>
+          <td className="px-4 py-3 whitespace-nowrap">{row.reducedMotion}</td>
           <td className="px-4 py-3 font-mono whitespace-nowrap text-muted-foreground">
             {row.source}
           </td>

@@ -1,5 +1,5 @@
-// Yours. An update overwrites every other file in this folder but never this one,
-// which is what gives a copy-paste library an upgrade path. Every number lives here.
+// Yours. Every number lives here, and the update command ships every other file in this
+// folder but never this one — new values arrive as a diff to paste, not as an overwrite.
 
 import type { ViewportOptions } from "motion/react";
 

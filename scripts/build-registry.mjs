@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { registryItemSchema, registrySchema } from "shadcn/schema";
+import ts from "typescript";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const cli = createRequire(import.meta.url).resolve("shadcn");
@@ -21,6 +22,9 @@ const outDir = path.join(root, "public", "r");
 const engineDir = "src/lib/motion";
 const presetDir = `${engineDir}/presets`;
 const docsFile = "src/lib/registry.ts";
+const configFile = `${engineDir}/config.ts`;
+const releasedFile = "scripts/released-config.json";
+const migrationFile = "config-migration.json";
 
 // `owner` is the whole update story: "theirs" files are written once and are structurally
 // absent from the motion-engine item, so no --overwrite can ever reach them.
@@ -32,7 +36,7 @@ const base = [
     owner: "ours",
   },
   {
-    source: `${engineDir}/config.ts`,
+    source: configFile,
     target: "@lib/motion/config.ts",
     type: "registry:lib",
     owner: "theirs",
@@ -185,30 +189,194 @@ async function assertEngineIsFullyClaimed() {
   }
 }
 
+// Statement text carries its own attached comment, so a pasted migration line arrives with the
+// reason it exists. A blank line detaches the comment — that is the file header, not a token's.
+function configStatements(source) {
+  const file = ts.createSourceFile(configFile, source, ts.ScriptTarget.Latest);
+  return file.statements.map((node) => {
+    let start = node.getStart(file);
+    const comments =
+      ts.getLeadingCommentRanges(source, node.getFullStart()) ?? [];
+    for (let index = comments.length - 1; index >= 0; index--) {
+      const range = comments[index];
+      if (source.slice(range.end, start).split("\n").length > 2) break;
+      start = range.pos;
+    }
+    const exported =
+      ts.canHaveModifiers(node) &&
+      (ts.getModifiers(node) ?? []).some(
+        (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword,
+      );
+    const names =
+      exported && ts.isVariableStatement(node)
+        ? node.declarationList.declarations.map((declaration) =>
+            declaration.name.getText(file),
+          )
+        : [];
+    return { names, text: source.slice(start, node.getEnd()) };
+  });
+}
+
+function configImports(source, fileName) {
+  const file = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest);
+  const names = new Set();
+  for (const node of file.statements) {
+    const isImport = ts.isImportDeclaration(node);
+    if (!isImport && !ts.isExportDeclaration(node)) continue;
+    const specifier = node.moduleSpecifier;
+    if (!specifier || !ts.isStringLiteral(specifier)) continue;
+    if (specifier.text !== "./config" && specifier.text !== "../config")
+      continue;
+    const clause = isImport
+      ? node.importClause?.namedBindings
+      : node.exportClause;
+    if (!clause || (!ts.isNamedImports(clause) && !ts.isNamedExports(clause)))
+      continue;
+    for (const element of clause.elements)
+      names.add((element.propertyName ?? element.name).text);
+  }
+  return names;
+}
+
+// config.ts is the one file an update never ships, so a token added here cannot ride the update
+// in — it has to reach an existing install as a diff the consumer pastes.
+async function collectConfigAdditions() {
+  const source = await readFile(path.join(root, configFile), "utf8");
+  const statements = configStatements(source);
+  const current = new Map();
+  for (const statement of statements)
+    for (const name of statement.names) current.set(name, statement.text);
+
+  const released = JSON.parse(
+    await readFile(path.join(root, releasedFile), "utf8").catch(() => "null"),
+  );
+  const usable =
+    Boolean(released) &&
+    Boolean(released.tokens) &&
+    Array.isArray(released.preamble);
+  require_(
+    usable,
+    `${releasedFile} is missing or malformed — run \`pnpm registry:release\` to record the config as shipped.`,
+  );
+  if (!usable) return [];
+
+  for (const entry of engine) {
+    if (entry.source === configFile) continue;
+    const imported = configImports(
+      await readFile(path.join(root, entry.source), "utf8"),
+      entry.source,
+    );
+    for (const name of imported)
+      require_(
+        current.has(name) || name in released.tokens,
+        `${entry.source} imports \`${name}\` from config, but neither ${configFile} nor ${releasedFile} declares it.`,
+      );
+  }
+
+  for (const name of Object.keys(released.tokens))
+    require_(
+      current.has(name),
+      `${releasedFile} records \`${name}\` but ${configFile} no longer exports it — every existing install imports it from the one file an update cannot replace.`,
+    );
+
+  return statements
+    .filter((statement) =>
+      statement.names.length
+        ? !statement.names.every((name) => name in released.tokens)
+        : !released.preamble.includes(statement.text),
+    )
+    .map((statement) => ({
+      token: statement.names.join(", ") || null,
+      source: statement.text,
+    }));
+}
+
+async function writeReleasedConfig() {
+  const source = await readFile(path.join(root, configFile), "utf8");
+  const tokens = {};
+  const preamble = [];
+  for (const statement of configStatements(source)) {
+    if (!statement.names.length) preamble.push(statement.text);
+    for (const name of statement.names) tokens[name] = statement.text;
+  }
+  await writeFile(
+    path.join(root, releasedFile),
+    formatted("released-config.json", { preamble, tokens }),
+    "utf8",
+  );
+}
+
+function migrationDocs(additions) {
+  return [
+    "This update needs new values in lib/motion/config.ts. That file is yours and this command",
+    "never ships it, so paste these into your own copy or the new presets will not compile:",
+    "",
+    ...additions.map((addition) => addition.source),
+  ].join("\n");
+}
+
 // Named, not derived from `owner` — mislabelling a file as ours is exactly the mistake
 // this has to catch, so it cannot read the label it is checking.
-function assertShipsNoConsumerFiles(item) {
+function assertShipsNoConsumerFiles(item, chain = [item.name]) {
+  const trail = chain.join(" -> ");
   for (const file of item.files ?? []) {
     const landing = path.basename(file.target ?? file.path);
     require_(
       landing !== "config.ts",
-      `${item.name} ships config.ts — reinstalling it would overwrite every value the consumer tuned.`,
+      `${trail} ships config.ts — reinstalling it would overwrite every value the consumer tuned.`,
     );
     require_(
       landing !== "motion-ui.ts",
-      `${item.name} ships motion-ui.ts — reinstalling it would overwrite the consumer's createMotion wiring.`,
+      `${trail} ships motion-ui.ts — reinstalling it would overwrite the consumer's createMotion wiring.`,
     );
   }
 }
 
-function assertUpdateItemProtectsConsumerFiles(update) {
+// The CLI installs the whole resolved tree, so reading item.files alone proves nothing about
+// what an install lands — the file this guard exists to catch sits one dependency down.
+function assertTreeShipsNoConsumerFiles(
+  item,
+  byName,
+  origin,
+  chain = [item.name],
+  seen = new Set(),
+) {
+  assertShipsNoConsumerFiles(item, chain);
+  for (const url of item.registryDependencies ?? []) {
+    const trail = chain.join(" -> ");
+    const name = url.startsWith(`${origin}/r/`)
+      ? path.basename(url, ".json")
+      : null;
+    require_(
+      name !== null,
+      `${trail} depends on ${url}, which this registry does not publish, so the files it lands cannot be proven.`,
+    );
+    if (name === null || seen.has(name)) continue;
+    seen.add(name);
+    const dependency = byName.get(name);
+    require_(
+      Boolean(dependency),
+      `${trail} depends on ${name}, which this build did not produce.`,
+    );
+    if (dependency)
+      assertTreeShipsNoConsumerFiles(
+        dependency,
+        byName,
+        origin,
+        [...chain, name],
+        seen,
+      );
+  }
+}
+
+function assertUpdateItemProtectsConsumerFiles(update, byName, origin) {
   require_(
     Boolean(update),
     "The motion-engine item is missing — there is no update path.",
   );
   if (!update) return;
 
-  assertShipsNoConsumerFiles(update);
+  assertTreeShipsNoConsumerFiles(update, byName, origin);
 
   const shipped = new Set((update.files ?? []).map((file) => file.path));
   const missing = presets
@@ -269,9 +437,16 @@ async function assertContentMatchesDisk(item) {
 
 async function build() {
   const check = process.argv.includes("--check");
+  const release = process.argv.includes("--release");
+  require_(
+    !(check && release),
+    "--check cannot be combined with --release; a check never writes.",
+  );
   const dependency = await motionDependency();
   await assertEngineIsFullyClaimed();
   await assertDocsAndItemsAgree();
+  if (release && !check) await writeReleasedConfig();
+  const additions = await collectConfigAdditions();
 
   // A bare registryDependencies name resolves against shadcn's own registry, never ours, so
   // an item in this file has to be addressed by its full published URL.
@@ -316,6 +491,7 @@ async function build() {
         "Every engine file except the ones you own. Re-run with --overwrite to take new presets without losing your config.",
       dependencies: [dependency],
       files: toFiles(engine.filter((entry) => entry.owner === "ours")),
+      ...(additions.length ? { docs: migrationDocs(additions) } : {}),
     },
     {
       name: "motion-base",
@@ -342,6 +518,9 @@ async function build() {
         "",
         "Elements and the provider come from @/lib/motion. Every tunable number lives in",
         "lib/motion/config.ts and is yours.",
+        "",
+        "Do not pass --overwrite to this command — it would rewrite that file. To take new engine",
+        "files later, run /r/motion-engine.json with --overwrite: it never ships your config.",
       ].join("\n"),
     })),
   ];
@@ -377,19 +556,26 @@ async function build() {
   require_(result.status === 0, `shadcn build exited with ${result.status}.`);
 
   const built = new Map();
+  const byName = new Map();
   for (const name of await readdir(stage)) {
     const parsed = JSON.parse(await readFile(path.join(stage, name), "utf8"));
     if (name !== "registry.json") {
       registryItemSchema.parse(parsed);
       await assertContentMatchesDisk(parsed);
-      if (parsed.name === "motion-engine")
-        assertUpdateItemProtectsConsumerFiles(parsed);
-      if (presetItems.has(parsed.name))
-        assertPresetItemProtectsConsumerFiles(parsed);
+      byName.set(parsed.name, parsed);
     }
     built.set(name, formatted(name, parsed));
   }
   await rm(work, { recursive: true, force: true });
+
+  assertUpdateItemProtectsConsumerFiles(
+    byName.get("motion-engine"),
+    byName,
+    origin,
+  );
+  for (const name of presetItems)
+    if (byName.has(name))
+      assertPresetItemProtectsConsumerFiles(byName.get(name));
 
   for (const name of ["motion", "motion-engine", "motion-base", ...presetItems])
     require_(
@@ -406,6 +592,11 @@ async function build() {
     path.join(outDir, name),
     content,
     `public/r/${name}`,
+  ]);
+  artefacts.push([
+    path.join(outDir, migrationFile),
+    formatted(migrationFile, { target: configFile, additions }),
+    `public/r/${migrationFile}`,
   ]);
 
   if (check) {
@@ -427,7 +618,9 @@ async function build() {
 
   for (const [file, content] of artefacts)
     await writeFile(file, content, "utf8");
-  console.log(`Wrote ${[...built.keys()].join(", ")} to public/r`);
+  console.log(
+    `Wrote ${artefacts.map(([, , label]) => path.basename(label)).join(", ")} to public/r`,
+  );
 }
 
 await build();

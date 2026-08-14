@@ -12,9 +12,8 @@ export function BlurInDemo() {
         Resolves from {blur.from}px to {blur.to}px.
       </p>
       <p className="mt-3 text-sm leading-6 text-muted-foreground">
-        The filter and the opacity animate together, so this text is in the
-        server-rendered markup but unreadable until the animation runs. A
-        reduced-motion preference strips neither key, so the blur still plays.
+        The filter and the opacity animate together for a soft focus pull into
+        place.
       </p>
     </Section>
   );

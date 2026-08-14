@@ -44,3 +44,4 @@ next-env.d.ts
 # agent tooling — local only, never committed
 .claude/
 .gitnexus/
+.playwright-mcp/

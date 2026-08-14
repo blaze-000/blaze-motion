@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 export const SITE_NAME = "blaze-motion";
 
+export const SOURCE_URL: string | null = null;
+
 function resolveSiteUrl(): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (configured) return new URL(configured).origin;

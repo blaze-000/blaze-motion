@@ -18,6 +18,6 @@
       "target": "@lib/motion/presets/stagger-child.ts"
     }
   ],
-  "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { staggerParent } from \"@/lib/motion/presets/stagger-parent\";\n  import { staggerChild } from \"@/lib/motion/presets/stagger-child\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.",
+  "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { staggerParent } from \"@/lib/motion/presets/stagger-parent\";\n  import { staggerChild } from \"@/lib/motion/presets/stagger-child\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config.",
   "type": "registry:lib"
 }
