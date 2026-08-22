@@ -6,10 +6,9 @@ import type { ReactNode } from "react";
 export function ThemeProvider({ children }: { children: ReactNode }) {
   return (
     <NextThemeProvider
-      attribute="class"
-      defaultTheme="dark"
+      attribute="data-theme"
+      defaultTheme="light"
       enableSystem={false}
-      disableTransitionOnChange
     >
       {children}
     </NextThemeProvider>

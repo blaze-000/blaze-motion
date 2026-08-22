@@ -7,18 +7,18 @@ import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-14 w-full max-w-primary items-center justify-between px-4 md:h-16">
+    <header className="sticky top-0 z-50 border-b border-line bg-paper/80 backdrop-blur-md">
+      <div className="container gutter-x flex h-14 items-center justify-between md:h-16">
         <Link
           href="/"
-          className="text-base font-semibold tracking-tight transition-colors hover:text-muted-foreground"
+          className="inline-flex min-h-11 items-center font-display text-base font-bold tracking-tight whitespace-nowrap text-ink md:min-h-0 md:text-lg"
         >
-          blaze-motion
+          blaze-<span className="text-blaze">motion</span>
         </Link>
-        <nav className="flex items-center gap-2">
+        <nav className="flex items-center gap-1.5">
           <Link
             href="/components"
-            className="rounded-lg px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            className="inline-flex h-11 items-center rounded-sm px-3 text-sm font-semibold whitespace-nowrap text-ink-soft transition-colors hover:bg-paper-2 hover:text-ink md:h-8"
           >
             Components
           </Link>
@@ -27,7 +27,10 @@ export function SiteHeader() {
               href={SOURCE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}
+              className={cn(
+                buttonVariants({ variant: "ghost", size: "icon" }),
+                "size-11 md:size-8",
+              )}
             >
               <RiGithubFill aria-hidden="true" />
               <span className="sr-only">View source on GitHub</span>

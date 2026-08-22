@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Fredoka, Nunito } from "next/font/google";
 import Link from "next/link";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
@@ -8,9 +8,16 @@ import { MotionProvider } from "@/lib/motion";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-sans",
+const fredoka = Fredoka({
+  variable: "--font-fredoka",
   subsets: ["latin"],
+  display: "swap",
+});
+
+const nunito = Nunito({
+  variable: "--font-nunito",
+  subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -25,17 +32,18 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // `dark` stays in the SSR markup so a JS-less client still gets the default theme;
-    // next-themes rewrites the class before paint, which is what suppressHydrationWarning covers.
+    // No data-theme in the SSR markup: the light palette is the unattributed
+    // default, so a JS-less client already lands on it. next-themes adds the
+    // attribute before paint, which is what suppressHydrationWarning covers.
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} dark h-full antialiased`}
+      className={`${fredoka.variable} ${nunito.variable} h-full`}
     >
       <body className="flex min-h-full flex-col">
         <Link
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-background focus:px-3 focus:py-2 focus:text-sm"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-sm focus:bg-card focus:px-3 focus:py-2 focus:text-sm focus:shadow-card"
         >
           Skip to content
         </Link>
