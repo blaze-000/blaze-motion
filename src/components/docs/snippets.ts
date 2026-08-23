@@ -80,3 +80,34 @@ export const tiltIn: TargetPreset = {
   viewport,
   transition: { duration: duration.base, ease },
 };`;
+
+const CONFIG_EXPORT = /^export const (\w+)\b/;
+
+export async function getConfigExcerpt(names: string[]): Promise<string> {
+  const source = await readFile(path.join(process.cwd(), CONFIG_FILE), "utf8");
+  const statements = new Map<string, string[]>();
+  let open: string[] | undefined;
+
+  for (const line of source.split("\n")) {
+    const declared = CONFIG_EXPORT.exec(line)?.[1];
+    if (declared) {
+      open = [];
+      statements.set(declared, open);
+    }
+    if (!open) continue;
+    open.push(line);
+    if (line.trimEnd().endsWith(";")) open = undefined;
+  }
+
+  const missing = names.filter((name) => !statements.has(name));
+  if (missing.length > 0) {
+    throw new Error(
+      `snippets: ${CONFIG_FILE} declares no export named ${missing.join(", ")}.`,
+    );
+  }
+
+  return [...statements]
+    .filter(([name]) => names.includes(name))
+    .flatMap(([, lines]) => lines)
+    .join("\n");
+}

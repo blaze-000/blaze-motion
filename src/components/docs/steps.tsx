@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export function Steps({ children }: { children: ReactNode }) {
   return (
-    <ol className="ms-4 flex list-decimal flex-col gap-8 marker:text-sm marker:text-muted-foreground">
+    <ol className="ms-4 flex list-decimal flex-col gap-8 marker:text-sm marker:text-ink-soft">
       {children}
     </ol>
   );

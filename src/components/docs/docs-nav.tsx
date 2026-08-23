@@ -1,17 +1,69 @@
 "use client";
 
+import { RiMenuLine } from "@remixicon/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import type { NavGroup, NavItem } from "@/lib/registry";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar";
+import type { NavGroup } from "@/lib/registry";
 
-// Mirrors scroll-mt-24 (6rem = 96px) on each section, so the line an anchor
-// jump lands on is the same line that decides which entry is active.
-const SCROLL_LINE_OFFSET = 96;
+function useActiveAnchor(trackedIds: string[]) {
+  const [activeId, setActiveId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const sections = trackedIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (sections.length === 0) {
+      setActiveId(null);
+      return;
+    }
+
+    setActiveId(sections[0]?.id ?? null);
+
+    const visible = new Set<string>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target.id);
+          else visible.delete(entry.target.id);
+        }
+        const next = trackedIds.find((id) => visible.has(id));
+        if (next) setActiveId(next);
+      },
+      // The -96px top edge is scroll-mt-24 on each section, so the line an anchor
+      // jump lands on is the line that decides which entry is active.
+      { rootMargin: "-96px 0px -70% 0px" },
+    );
+    for (const section of sections) observer.observe(section);
+
+    return () => observer.disconnect();
+  }, [trackedIds]);
+
+  return activeId;
+}
 
 export function DocsNav({ groups }: { groups: NavGroup[] }) {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
 
   const trackedIds = useMemo(
     () =>
@@ -24,79 +76,85 @@ export function DocsNav({ groups }: { groups: NavGroup[] }) {
     [groups, pathname],
   );
 
-  const [activeId, setActiveId] = useState<string | null>(null);
+  const activeId = useActiveAnchor(trackedIds);
 
-  useEffect(() => {
-    if (trackedIds.length === 0) {
-      setActiveId(null);
-      return;
-    }
-
-    const sections = trackedIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
-
-    if (sections.length === 0) {
-      setActiveId(null);
-      return;
-    }
-
-    const computeActive = () => {
-      let winner = sections[0]?.id;
-      for (const section of sections) {
-        if (section.getBoundingClientRect().top <= SCROLL_LINE_OFFSET) {
-          winner = section.id;
-        }
-      }
-      if (winner) setActiveId(winner);
-    };
-
-    const steps = 101;
-    const threshold = Array.from({ length: steps }, (_, i) => i / (steps - 1));
-    const observer = new IntersectionObserver(computeActive, { threshold });
-    for (const section of sections) observer.observe(section);
-    computeActive();
-
-    return () => observer.disconnect();
-  }, [trackedIds]);
-
-  const renderLink = (item: NavItem) => {
-    // A "#section" entry is an anchor inside a page, never a page — usePathname has no
-    // hash, and aria-current="page" would be a lie on the route it already points at.
-    const [route, hash] = item.href.split("#");
-    const routeMatch = pathname === route;
-    const active = hash ? routeMatch && hash === activeId : routeMatch;
-    return (
-      <Link
-        key={item.href}
-        href={item.href}
-        aria-current={active ? (hash ? "true" : "page") : undefined}
-        className={cn(
-          "rounded-lg px-3 py-1.5 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
-          active && "bg-secondary text-foreground",
-        )}
-      >
-        {item.title}
-      </Link>
-    );
-  };
+  const menu = (
+    <SidebarContent className="gap-2">
+      {groups.map((group) => (
+        <SidebarGroup key={group.title} className="p-0">
+          <SidebarGroupLabel className="px-2 text-xs font-medium tracking-wider text-ink-soft uppercase">
+            {group.title}
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {group.items.map((item) => {
+                const [route, hash] = item.href.split("#");
+                const routeMatch = pathname === route;
+                const active = hash
+                  ? routeMatch && hash === activeId
+                  : routeMatch;
+                return (
+                  <SidebarMenuItem key={item.href}>
+                    <SidebarMenuButton
+                      isActive={active}
+                      render={
+                        <Link
+                          href={item.href}
+                          aria-current={
+                            active ? (hash ? "true" : "page") : undefined
+                          }
+                          onClick={() => setOpen(false)}
+                        />
+                      }
+                    >
+                      <span>{item.title}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      ))}
+    </SidebarContent>
+  );
 
   return (
-    <nav
-      aria-label="Documentation"
-      className="flex flex-row gap-4 overflow-x-auto [scrollbar-width:none] lg:flex-col lg:gap-6 lg:overflow-visible [&::-webkit-scrollbar]:hidden"
-    >
-      {groups.map((group) => (
-        <div
-          key={group.title}
-          className="flex shrink-0 flex-row items-center gap-1 lg:flex-col lg:items-stretch"
+    <>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger
+          render={
+            <Button
+              variant="outline"
+              size="lg"
+              className="w-full justify-between lg:hidden"
+            />
+          }
         >
-          <p className="px-3 text-xs font-medium tracking-wider whitespace-nowrap text-muted-foreground uppercase lg:pb-1">
-            {group.title}
-          </p>
-          {group.items.map(renderLink)}
-        </div>
-      ))}
-    </nav>
+          Documentation
+          <RiMenuLine />
+        </SheetTrigger>
+        <SheetContent side="left" className="gap-0">
+          <SheetHeader className="border-b border-line">
+            <SheetTitle>Documentation</SheetTitle>
+          </SheetHeader>
+          <nav
+            aria-label="Documentation"
+            className="flex min-h-0 flex-1 flex-col p-4"
+          >
+            {menu}
+          </nav>
+        </SheetContent>
+      </Sheet>
+
+      <nav
+        aria-label="Documentation"
+        className="hidden lg:sticky lg:top-20 lg:block lg:h-fit lg:w-56 lg:shrink-0"
+      >
+        <Sidebar collapsible="none" className="w-full bg-transparent">
+          {menu}
+        </Sidebar>
+      </nav>
+    </>
   );
 }

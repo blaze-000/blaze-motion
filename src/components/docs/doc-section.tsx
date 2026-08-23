@@ -11,7 +11,7 @@ export function DocSection({
 }) {
   return (
     <section id={id} className="scroll-mt-24">
-      <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
+      <h2 className="text-h3 text-balance text-ink">{title}</h2>
       <div className="mt-6 flex flex-col gap-6">{children}</div>
     </section>
   );

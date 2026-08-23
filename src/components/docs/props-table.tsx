@@ -1,32 +1,37 @@
 import type { ReactNode } from "react";
+import { Card } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import type { ConfigRow, TargetRow } from "@/lib/registry";
 
-function Table({ head, children }: { head: string[]; children: ReactNode }) {
+function DocTable({ head, children }: { head: string[]; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-xl border">
-      <table className="w-full border-collapse text-left text-sm">
-        <thead>
-          <tr className="bg-secondary/40">
+    <Card className="gap-0 py-0">
+      <Table className="[&_tbody_tr:hover]:bg-transparent">
+        <TableHeader>
+          <TableRow className="bg-paper-2 hover:bg-paper-2">
             {head.map((cell) => (
-              <th
-                key={cell}
-                scope="col"
-                className="px-4 py-3 font-medium whitespace-nowrap"
-              >
+              <TableHead key={cell} scope="col" className="h-auto px-4 py-3">
                 {cell}
-              </th>
+              </TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>{children}</tbody>
-      </table>
-    </div>
+          </TableRow>
+        </TableHeader>
+        <TableBody>{children}</TableBody>
+      </Table>
+    </Card>
   );
 }
 
 export function TargetTable({ rows }: { rows: TargetRow[] }) {
   return (
-    <Table
+    <DocTable
       head={[
         "Property",
         "Initial",
@@ -36,36 +41,32 @@ export function TargetTable({ rows }: { rows: TargetRow[] }) {
       ]}
     >
       {rows.map((row) => (
-        <tr key={row.key} className="border-t">
-          <td className="px-4 py-3 font-mono whitespace-nowrap">{row.key}</td>
-          <td className="px-4 py-3 font-mono whitespace-nowrap">
-            {row.initial}
-          </td>
-          <td className="px-4 py-3 font-mono whitespace-nowrap">
-            {row.inView}
-          </td>
-          <td className="px-4 py-3 whitespace-nowrap">{row.reducedMotion}</td>
-          <td className="px-4 py-3 font-mono whitespace-nowrap text-muted-foreground">
+        <TableRow key={row.key}>
+          <TableCell className="px-4 py-3 font-mono">{row.key}</TableCell>
+          <TableCell className="px-4 py-3 font-mono">{row.initial}</TableCell>
+          <TableCell className="px-4 py-3 font-mono">{row.inView}</TableCell>
+          <TableCell className="px-4 py-3">{row.reducedMotion}</TableCell>
+          <TableCell className="px-4 py-3 font-mono text-ink-soft">
             {row.source}
-          </td>
-        </tr>
+          </TableCell>
+        </TableRow>
       ))}
-    </Table>
+    </DocTable>
   );
 }
 
 export function ConfigTable({ rows }: { rows: ConfigRow[] }) {
   return (
-    <Table head={["Option", "Value", "Reads from config.ts"]}>
+    <DocTable head={["Option", "Value", "Reads from config.ts"]}>
       {rows.map((row) => (
-        <tr key={row.key} className="border-t">
-          <td className="px-4 py-3 font-mono whitespace-nowrap">{row.key}</td>
-          <td className="px-4 py-3 font-mono whitespace-nowrap">{row.value}</td>
-          <td className="px-4 py-3 font-mono whitespace-nowrap text-muted-foreground">
+        <TableRow key={row.key}>
+          <TableCell className="px-4 py-3 font-mono">{row.key}</TableCell>
+          <TableCell className="px-4 py-3 font-mono">{row.value}</TableCell>
+          <TableCell className="px-4 py-3 font-mono text-ink-soft">
             {row.source}
-          </td>
-        </tr>
+          </TableCell>
+        </TableRow>
       ))}
-    </Table>
+    </DocTable>
   );
 }

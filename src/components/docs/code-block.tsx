@@ -27,12 +27,12 @@ export async function CodeBlock({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-xl border bg-background",
+        "relative overflow-hidden rounded-xl border border-line bg-paper-2",
         className,
       )}
     >
       <CopyButton value={code} className="absolute top-2 right-2 z-10" />
-      <div className="overflow-x-auto p-4 pr-12 font-mono text-sm leading-6 [&_span]:text-[var(--shiki-light)] dark:[&_span]:text-[var(--shiki-dark)]">
+      <div className="overflow-x-auto p-4 pr-14 font-mono text-sm leading-6 md:pr-12 [&_span]:text-[var(--shiki-light)] dark:[&_span]:text-[var(--shiki-dark)]">
         {toJsxRuntime(tree, { Fragment, jsx, jsxs })}
       </div>
     </div>

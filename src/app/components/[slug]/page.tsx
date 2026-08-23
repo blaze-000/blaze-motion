@@ -44,9 +44,8 @@ export default async function PresetPage({
   return (
     <article className="flex flex-col gap-16">
       <header>
-        <p className="text-sm text-muted-foreground">Preset</p>
-        <h1 className="mt-3 font-mono text-h1">{preset.title}</h1>
-        <p className="mt-6 max-w-2xl text-lg leading-7 text-muted-foreground">
+        <h1 className="font-mono text-h1">{preset.title}</h1>
+        <p className="mt-6 max-w-2xl text-lead text-pretty text-ink-soft">
           {preset.summary}
         </p>
       </header>
@@ -91,14 +90,14 @@ export default async function PresetPage({
           <ConfigTable rows={preset.transition} />
         </div>
 
-        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+        <p className="max-w-2xl text-body text-ink-soft">
           Every motion prop the preset does not set —{" "}
           <span className="font-mono">whileHover</span>,{" "}
           <span className="font-mono">whileTap</span>,{" "}
           <span className="font-mono">whileFocus</span> — stays available at the
           call site. Write it after the spread and it wins.
         </p>
-        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+        <p className="max-w-2xl text-body text-ink-soft">
           <span className="font-mono">layout</span> and{" "}
           <span className="font-mono">drag</span> need the{" "}
           <span className="font-mono">domMax</span> feature bundle, not{" "}

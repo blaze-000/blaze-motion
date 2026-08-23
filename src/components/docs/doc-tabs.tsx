@@ -1,7 +1,7 @@
 "use client";
 
-import { Tabs } from "@base-ui/react/tabs";
 import type { ReactNode } from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
 export type DocTab = { value: string; label: string; content: ReactNode };
@@ -14,26 +14,19 @@ export function DocTabs({
   className?: string;
 }) {
   return (
-    <Tabs.Root
-      defaultValue={tabs[0]?.value}
-      className={cn("flex flex-col gap-3", className)}
-    >
-      <Tabs.List className="inline-flex w-fit items-center gap-1 rounded-lg border p-1">
+    <Tabs defaultValue={tabs[0]?.value} className={cn("gap-3", className)}>
+      <TabsList>
         {tabs.map((tab) => (
-          <Tabs.Tab
-            key={tab.value}
-            value={tab.value}
-            className="rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-selected:bg-secondary aria-selected:text-foreground"
-          >
+          <TabsTrigger key={tab.value} value={tab.value}>
             {tab.label}
-          </Tabs.Tab>
+          </TabsTrigger>
         ))}
-      </Tabs.List>
+      </TabsList>
       {tabs.map((tab) => (
-        <Tabs.Panel key={tab.value} value={tab.value}>
+        <TabsContent key={tab.value} value={tab.value}>
           {tab.content}
-        </Tabs.Panel>
+        </TabsContent>
       ))}
-    </Tabs.Root>
+    </Tabs>
   );
 }

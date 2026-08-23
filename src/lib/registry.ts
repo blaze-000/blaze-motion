@@ -219,7 +219,7 @@ export function Features() {
     <${element} {...${exportName}} className="grid gap-6 md:grid-cols-3">
       <FeatureCard title="Copy, do not install" />
       <FeatureCard title="One file you own" />
-      <FeatureCard title="No wrappers" />
+      <FeatureCard title="Presets you spread" />
     </${element}>
   );
 }`;
@@ -499,10 +499,14 @@ export function getPreset(slug: string): PresetEntry | undefined {
 
 const META_DESCRIPTION_MAX = 160;
 
+export function firstSentence(summary: string): string {
+  return summary.match(/^[^.]+\./)?.[0] ?? summary;
+}
+
 // Whole sentences only, so a search result or a social card never ends mid-thought.
 export function metaDescription(summary: string): string {
   const sentences = summary.match(/[^.]+\./g) ?? [summary];
-  let description = (sentences[0] ?? summary).trim();
+  let description = firstSentence(summary).trim();
 
   for (const sentence of sentences.slice(1)) {
     const extended = `${description} ${sentence.trim()}`;
@@ -536,6 +540,7 @@ export const docsNav: NavGroup[] = [
       { title: "Usage", href: "/components#usage" },
       { title: "Customisation", href: "/components#customisation" },
       { title: "Your own presets", href: "/components#authoring" },
+      { title: "Presets", href: "/components#catalog" },
     ],
   },
   {

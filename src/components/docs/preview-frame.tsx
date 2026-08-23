@@ -3,16 +3,18 @@
 import { RiRefreshLine } from "@remixicon/react";
 import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 
 export function PreviewFrame({ children }: { children: ReactNode }) {
   const [run, setRun] = useState(0);
 
   return (
-    <div className="overflow-hidden rounded-xl border bg-background">
-      <div className="flex justify-end border-b p-2">
+    <Card className="gap-0 py-0 shadow-card">
+      <div className="flex justify-end border-b border-line p-2">
         <Button
           variant="ghost"
           size="sm"
+          className="h-11 md:h-9"
           onClick={() => setRun((value) => value + 1)}
         >
           <RiRefreshLine />
@@ -20,12 +22,12 @@ export function PreviewFrame({ children }: { children: ReactNode }) {
         </Button>
       </div>
       {/* Incrementing the key remounts the demo, which resets the entrance honestly instead of re-triggering it. */}
-      <div
+      <CardContent
         key={run}
-        className="flex min-h-72 items-center justify-center p-6 md:min-h-80 md:p-10"
+        className="flex min-h-72 items-center justify-center bg-paper-2 px-6 py-6 md:min-h-80 md:px-10 md:py-10"
       >
         {children}
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   );
 }

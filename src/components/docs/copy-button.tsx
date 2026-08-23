@@ -53,16 +53,23 @@ export function CopyButton({
   return (
     <Button
       variant="ghost"
-      size="icon-sm"
+      size="icon-lg"
       aria-label={LABEL[state]}
       onClick={handleCopy}
       className={cn(
-        "text-muted-foreground",
+        "relative text-ink-soft",
+        state === "copied" && "text-green",
         state === "failed" && "text-destructive",
         className,
       )}
     >
       <Icon />
+      {state === "copied" && (
+        <span
+          aria-hidden
+          className="absolute top-1 right-1 size-1.5 animate-pulse-ring rounded-full bg-green"
+        />
+      )}
       <span aria-live="polite" className="sr-only">
         {state === "idle" ? "" : LABEL[state]}
       </span>

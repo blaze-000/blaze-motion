@@ -207,6 +207,13 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  --color-sidebar: var(--color-paper);
+  --color-sidebar-foreground: var(--color-ink);
+  --color-sidebar-accent: var(--color-paper-2);
+  --color-sidebar-accent-foreground: var(--color-ink);
+  --color-sidebar-border: var(--color-line);
+  --color-sidebar-ring: var(--ring);
 }
 
 :root {
@@ -281,7 +288,7 @@
 
   ::selection {
     background: var(--color-blaze-2);
-    color: #fff;
+    color: var(--color-blaze-ink);
   }
 
   /* Not the source's blaze-2: it measures 2.40 / 2.17 / 2.55:1 on paper / paper-2 /
@@ -334,6 +341,10 @@
 }
 @utility section-y-loose {
   padding-block: clamp(4.5rem, 3.25rem + 6.25vw, 7rem);
+}
+
+@utility bubble {
+  border-radius: var(--radius-md) var(--radius-md) var(--radius-md) 4px;
 }
 
 @utility shadow-soft {

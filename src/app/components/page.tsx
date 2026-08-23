@@ -27,19 +27,18 @@ export default async function ComponentsPage() {
   return (
     <div className="flex flex-col gap-16">
       <header id="overview" className="scroll-mt-24">
-        <p className="font-mono text-sm text-muted-foreground">blaze-motion</p>
-        <h1 className="mt-3 text-h1">Motion presets</h1>
-        <p className="mt-6 max-w-2xl text-lg leading-7 text-muted-foreground">
-          Spread onto your own elements. No wrappers, no extra DOM nodes.
+        <h1 className="text-h1 text-balance">Motion presets</h1>
+        <p className="mt-6 max-w-2xl text-lead text-pretty text-ink-soft">
+          Spread onto your own elements.
         </p>
-        <p className="mt-4 max-w-2xl text-sm leading-6 text-muted-foreground">
+        <p className="mt-4 max-w-2xl text-body text-pretty text-ink-soft">
           Copy-paste through a shadcn registry. The files land in your repo and
           you import them from your own paths.
         </p>
       </header>
 
       <DocSection id="setup" title="Setup">
-        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+        <p className="max-w-2xl text-body text-ink-soft">
           Requires React 19 — the provider uses two React 19-only constructs
           (context-as-provider, <span className="font-mono">ref</span> as a
           plain prop) and breaks on React 18.
@@ -50,7 +49,7 @@ export default async function ComponentsPage() {
           </Step>
           <Step title="Mount the provider once, at the root">
             <CodeBlock code={providerSnippet} />
-            <p className="text-sm leading-6 text-muted-foreground">
+            <p className="text-body text-ink-soft">
               A lazily-loaded feature bundle behind{" "}
               <span className="font-mono">LazyMotion strict</span>, with{" "}
               <span className="font-mono">reducedMotion=&quot;user&quot;</span>{" "}
@@ -67,7 +66,7 @@ export default async function ComponentsPage() {
 
       <DocSection id="usage" title="Usage">
         <CodeBlock code={fadeUpSnippet} />
-        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+        <p className="max-w-2xl text-body text-ink-soft">
           A preset is a plain object and the barrel carries no{" "}
           <span className="font-mono">&quot;use client&quot;</span>, so a Server
           Component can import one as data.
@@ -77,7 +76,7 @@ export default async function ComponentsPage() {
       <DocSection id="customisation" title="Customisation">
         <div className="flex flex-col gap-4">
           <h3 className="text-lg font-medium">Globally — config.ts</h3>
-          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+          <p className="max-w-2xl text-body text-ink-soft">
             Every tunable number lives here. No literal value appears anywhere
             else; every preset derives from this file.
           </p>
@@ -91,7 +90,7 @@ export default async function ComponentsPage() {
 
         <div className="flex flex-col gap-4">
           <h3 className="text-lg font-medium">In sequence — withDelay</h3>
-          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+          <p className="max-w-2xl text-body text-ink-soft">
             Returns a copy of the preset with a delay on its transition. It
             sequences siblings that are not a list — a stagger needs one parent
             owning the variants and children that inherit them.
@@ -101,7 +100,7 @@ export default async function ComponentsPage() {
       </DocSection>
 
       <DocSection id="authoring" title="Your own presets">
-        <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+        <p className="max-w-2xl text-body text-ink-soft">
           A preset is a plain object typed{" "}
           <span className="font-mono">TargetPreset</span> — the annotation every
           shipped preset carries, and what{" "}
@@ -121,16 +120,16 @@ export default async function ComponentsPage() {
             <Link
               key={preset.slug}
               href={`/components/${preset.slug}`}
-              className="group flex flex-col rounded-xl border bg-background p-6 transition-colors hover:bg-secondary/40"
+              className="group flex flex-col rounded-card border border-line bg-card p-6 transition-colors hover:bg-paper-2"
             >
-              <span className="flex items-center gap-2 font-mono text-base font-medium">
+              <span className="flex items-center gap-2 font-mono text-base font-semibold text-ink">
                 {preset.title}
                 <RiArrowRightLine
                   aria-hidden
-                  className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                  className="size-4 text-ink-soft transition-transform group-hover:translate-x-0.5"
                 />
               </span>
-              <span className="mt-3 text-sm leading-6 text-muted-foreground">
+              <span className="mt-3 text-body text-ink-soft">
                 {preset.summary}
               </span>
             </Link>

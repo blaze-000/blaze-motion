@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    "Motion presets as plain objects you spread onto the elements you already wrote. No wrapper components, no extra DOM nodes, installed into your own repo with one command.",
+    "Motion presets as plain objects you spread onto the elements you already wrote. Every value lives in one config file you own, installed into your own repo with one command.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
