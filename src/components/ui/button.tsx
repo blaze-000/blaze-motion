@@ -1,5 +1,7 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
+import Link from "next/link";
+import type { ComponentProps, ReactElement } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -42,12 +44,34 @@ const buttonVariants = cva(
   },
 );
 
+type ButtonVariantProps = VariantProps<typeof buttonVariants> & {
+  className?: string;
+};
+
+type ButtonAsLinkProps = ButtonVariantProps & ComponentProps<typeof Link>;
+
+type ButtonAsButtonProps = ButtonVariantProps & ButtonPrimitive.Props;
+
+type ButtonProps = ButtonAsLinkProps | ButtonAsButtonProps;
+
+function Button(props: ButtonAsLinkProps): ReactElement;
+function Button(props: ButtonAsButtonProps): ReactElement;
 function Button({
   className,
   variant = "default",
   size = "default",
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: ButtonProps) {
+  if ("href" in props) {
+    return (
+      <Link
+        data-slot="button"
+        className={cn(buttonVariants({ variant, size, className }))}
+        {...props}
+      />
+    );
+  }
+
   return (
     <ButtonPrimitive
       data-slot="button"
@@ -58,3 +82,4 @@ function Button({
 }
 
 export { Button, buttonVariants };
+export type { ButtonProps };

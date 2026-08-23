@@ -12,16 +12,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from "@/components/ui/sidebar";
 import type { NavGroup } from "@/lib/registry";
 
 function useActiveAnchor(trackedIds: string[]) {
@@ -79,14 +69,17 @@ export function DocsNav({ groups }: { groups: NavGroup[] }) {
   const activeId = useActiveAnchor(trackedIds);
 
   const menu = (
-    <SidebarContent className="gap-2">
+    <div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-2 overflow-auto">
       {groups.map((group) => (
-        <SidebarGroup key={group.title} className="p-0">
-          <SidebarGroupLabel className="px-2 text-xs font-medium tracking-wider text-ink-soft uppercase">
+        <div
+          key={group.title}
+          className="relative flex w-full min-w-0 flex-col p-0"
+        >
+          <div className="flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-ink-soft tracking-wider uppercase ring-sidebar-ring outline-hidden transition-[margin,opacity] duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0">
             {group.title}
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
+          </div>
+          <div className="w-full text-sm">
+            <ul className="flex w-full min-w-0 flex-col gap-0">
               {group.items.map((item) => {
                 const [route, hash] = item.href.split("#");
                 const routeMatch = pathname === route;
@@ -94,29 +87,26 @@ export function DocsNav({ groups }: { groups: NavGroup[] }) {
                   ? routeMatch && hash === activeId
                   : routeMatch;
                 return (
-                  <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton
-                      isActive={active}
-                      render={
-                        <Link
-                          href={item.href}
-                          aria-current={
-                            active ? (hash ? "true" : "page") : undefined
-                          }
-                          onClick={() => setOpen(false)}
-                        />
+                  <li key={item.href} className="group/menu-item relative">
+                    <Link
+                      href={item.href}
+                      aria-current={
+                        active ? (hash ? "true" : "page") : undefined
                       }
+                      data-active={active ? "" : undefined}
+                      onClick={() => setOpen(false)}
+                      className="group/menu-button flex w-full items-center gap-2 overflow-hidden rounded-sm p-2 text-left text-sm text-ink-soft ring-sidebar-ring outline-hidden transition-[width,height,padding,background-color,color] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:bg-blaze-tint data-active:font-semibold data-active:text-ink [&>span:last-child]:truncate h-11 lg:h-8"
                     >
                       <span>{item.title}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
+                    </Link>
+                  </li>
                 );
               })}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+            </ul>
+          </div>
+        </div>
       ))}
-    </SidebarContent>
+    </div>
   );
 
   return (
@@ -151,9 +141,9 @@ export function DocsNav({ groups }: { groups: NavGroup[] }) {
         aria-label="Documentation"
         className="hidden lg:sticky lg:top-20 lg:block lg:h-fit lg:w-56 lg:shrink-0"
       >
-        <Sidebar collapsible="none" className="w-full bg-transparent">
+        <div className="flex h-full w-full flex-col bg-transparent text-sidebar-foreground">
           {menu}
-        </Sidebar>
+        </div>
       </nav>
     </>
   );

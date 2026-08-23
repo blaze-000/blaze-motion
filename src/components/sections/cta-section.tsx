@@ -1,8 +1,7 @@
 import { RiArrowRightLine } from "@remixicon/react";
-import Link from "next/link";
 import { CtaPanel } from "@/components/sections/cta-panel";
 import { CornerKeyframeField } from "@/components/sections/keyframe-field";
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 export function CtaSection() {
   return (
@@ -14,10 +13,10 @@ export function CtaSection() {
             Read the config before you paste it.
           </h2>
           <div className="flex justify-center">
-            <Link href="/components" className={buttonVariants({ size: "lg" })}>
+            <Button href="/components" size="lg">
               Browse the components
               <RiArrowRightLine aria-hidden />
-            </Link>
+            </Button>
           </div>
         </CtaPanel>
       </div>

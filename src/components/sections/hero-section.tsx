@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { HeroStage } from "@/components/sections/hero-stage";
 import { InstallCommand } from "@/components/sections/install-command";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { presets } from "@/lib/registry";
 
 export function HeroSection() {
@@ -22,15 +21,12 @@ export function HeroSection() {
             onto the elements you already wrote.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link href="/components" className={buttonVariants({ size: "lg" })}>
+            <Button href="/components" size="lg">
               Get started
-            </Link>
-            <Link
-              href="/components/fade-up"
-              className={buttonVariants({ variant: "clip", size: "lg" })}
-            >
+            </Button>
+            <Button href="/components/fade-up" variant="clip" size="lg">
               See fadeUp
-            </Link>
+            </Button>
           </div>
           <InstallCommand className="mt-8 max-w-xl" />
         </div>

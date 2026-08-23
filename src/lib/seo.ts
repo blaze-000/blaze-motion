@@ -29,7 +29,7 @@ export const OG_IMAGE = {
 
 type PageMetadataInput = {
   title: string;
-  description: string;
+  description?: string;
   path: string;
 };
 
@@ -52,20 +52,20 @@ export function pageMetadata({
   // opengraph-image file does NOT reach child routes — so every route stamps the full object.
   return {
     title,
-    description,
+    ...(description ? { description } : {}),
     alternates: { canonical: url },
     openGraph: {
       type: "website",
       siteName: SITE_NAME,
       title,
-      description,
+      ...(description ? { description } : {}),
       url,
       images,
     },
     twitter: {
       card: "summary_large_image",
       title,
-      description,
+      ...(description ? { description } : {}),
       images,
     },
   };

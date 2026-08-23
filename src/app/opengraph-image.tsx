@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { ImageResponse } from "next/og";
 import { OG_IMAGE } from "@/lib/seo";
 
@@ -5,15 +7,44 @@ export const alt = OG_IMAGE.alt;
 export const size = { width: OG_IMAGE.width, height: OG_IMAGE.height };
 export const contentType = "image/png";
 
-// Satori renders this outside the document, so it cannot read a CSS custom property or a
-// Tailwind class: every value below is the light-theme literal of the token it names.
-const PAPER = "#fbf5eb";
-const INK = "#2e2823";
-const INK_SOFT = "#6e6354";
-const CARD = "#fffcf6";
-const BLAZE = "#ff7a1f";
+const GLOBALS_FILE = "src/app/globals.css";
+const THEME_STATIC_BLOCK = /@theme static \{([\s\S]*?)\n\}/;
 
-export default function OpengraphImage() {
+// Satori renders this outside the document, so it cannot read a CSS custom property or a
+// Tailwind class: these are resolved from the token each one names, read out of globals.css.
+async function readPaletteTokens() {
+  const source = await readFile(path.join(process.cwd(), GLOBALS_FILE), "utf8");
+  const block = THEME_STATIC_BLOCK.exec(source)?.[1];
+  if (!block) {
+    throw new Error(
+      `opengraph-image: ${GLOBALS_FILE} declares no @theme static block.`,
+    );
+  }
+
+  const read = (token: string) => {
+    const value = new RegExp(`${token}:\\s*(#[0-9a-fA-F]{3,8});`).exec(
+      block,
+    )?.[1];
+    if (!value) {
+      throw new Error(
+        `opengraph-image: ${GLOBALS_FILE}'s @theme static block declares no token named ${token}.`,
+      );
+    }
+    return value;
+  };
+
+  return {
+    PAPER: read("--color-paper"),
+    INK: read("--color-ink"),
+    INK_SOFT: read("--color-ink-soft"),
+    CARD: read("--color-card"),
+    BLAZE: read("--color-blaze-2"),
+  };
+}
+
+export default async function OpengraphImage() {
+  const { PAPER, INK, INK_SOFT, CARD, BLAZE } = await readPaletteTokens();
+
   return new ImageResponse(
     <div
       style={{

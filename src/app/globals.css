@@ -4,6 +4,7 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* paper, ink, ink-soft, card and blaze-2 must stay literal hex — opengraph-image.tsx parses them */
 @theme static {
   --color-paper: #fbf5eb;
   --color-paper-2: #f4e9d8;
@@ -99,13 +100,13 @@
   }
   @keyframes bc-pulse {
     0% {
-      box-shadow: 0 0 0 0 rgba(63, 174, 120, 0.5);
+      box-shadow: 0 0 0 0 rgba(var(--green-rgb), 0.5);
     }
     70% {
-      box-shadow: 0 0 0 8px rgba(63, 174, 120, 0);
+      box-shadow: 0 0 0 8px rgba(var(--green-rgb), 0);
     }
     100% {
-      box-shadow: 0 0 0 0 rgba(63, 174, 120, 0);
+      box-shadow: 0 0 0 0 rgba(var(--green-rgb), 0);
     }
   }
   @keyframes bc-fly-x {
@@ -218,6 +219,9 @@
 
 :root {
   --shadow-rgb: 64, 46, 28;
+  --blaze-rgb: 232, 89, 15;
+  --clip-rgb: 62, 134, 201;
+  --green-rgb: 63, 174, 120;
 
   --background: var(--color-paper);
   --foreground: var(--color-ink);
@@ -256,6 +260,9 @@
   --color-green-soft: #15281e;
 
   --shadow-rgb: 0, 0, 0;
+  --blaze-rgb: 232, 89, 15;
+  --clip-rgb: 94, 159, 219;
+  --green-rgb: 84, 200, 150;
 
   --destructive: oklch(0.704 0.191 22.216);
 }
@@ -398,14 +405,14 @@
 }
 
 @utility shadow-blaze {
-  box-shadow: 0 14px 28px -8px rgba(232, 89, 15, 0.6);
+  box-shadow: 0 14px 28px -8px rgba(var(--blaze-rgb), 0.6);
 }
 @utility shadow-blaze-sm {
-  box-shadow: 0 6px 16px -4px rgba(232, 89, 15, 0.5);
+  box-shadow: 0 6px 16px -4px rgba(var(--blaze-rgb), 0.5);
 }
 @utility shadow-clip {
-  box-shadow: 0 10px 22px -10px rgba(62, 134, 201, 0.5);
+  box-shadow: 0 10px 22px -10px rgba(var(--clip-rgb), 0.5);
 }
 @utility shadow-clip-sm {
-  box-shadow: 0 5px 12px -4px rgba(62, 134, 201, 0.7);
+  box-shadow: 0 5px 12px -4px rgba(var(--clip-rgb), 0.7);
 }

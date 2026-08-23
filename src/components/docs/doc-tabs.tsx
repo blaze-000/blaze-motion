@@ -15,9 +15,9 @@ export function DocTabs({
 }) {
   return (
     <Tabs defaultValue={tabs[0]?.value} className={cn("gap-3", className)}>
-      <TabsList>
+      <TabsList className="md:group-data-horizontal/tabs:h-auto">
         {tabs.map((tab) => (
-          <TabsTrigger key={tab.value} value={tab.value}>
+          <TabsTrigger key={tab.value} value={tab.value} className="md:min-h-9">
             {tab.label}
           </TabsTrigger>
         ))}
