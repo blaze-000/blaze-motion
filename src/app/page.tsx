@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
-import { ArgumentSection } from "@/components/sections/argument-section";
-import { CatalogSection } from "@/components/sections/catalog-section";
-import { CtaSection } from "@/components/sections/cta-section";
+import { AntiWrapperBento } from "@/components/sections/anti-wrapper-bento";
+import { FaqAccordion } from "@/components/sections/faq-accordion";
 import { HeroSection } from "@/components/sections/hero-section";
-import { InstallSection } from "@/components/sections/install-section";
-import { KeyframeBand } from "@/components/sections/keyframe-band";
+import { InstallMatrix } from "@/components/sections/install-matrix";
+import { KineticCta } from "@/components/sections/kinetic-cta";
+import { KineticMarquee } from "@/components/sections/kinetic-marquee";
 import { PaperGrain } from "@/components/sections/paper-grain";
+import { PresetLaboratory } from "@/components/sections/preset-laboratory";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
-  title: "blaze-motion — animation that does not change your markup",
+  title: "blaze-motion — React animation that does not change your markup",
   path: "/",
 });
 
@@ -18,11 +19,12 @@ export default function Home() {
     <>
       <PaperGrain />
       <HeroSection />
-      <ArgumentSection />
-      <CatalogSection />
-      <KeyframeBand />
-      <InstallSection />
-      <CtaSection />
+      <KineticMarquee />
+      <AntiWrapperBento />
+      <PresetLaboratory />
+      <InstallMatrix />
+      <FaqAccordion />
+      <KineticCta />
     </>
   );
 }

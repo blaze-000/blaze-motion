@@ -1,4 +1,40 @@
 {
   "target": "src/lib/motion/config.ts",
-  "additions": []
+  "additions": [
+    {
+      "kind": "member",
+      "token": "duration",
+      "members": ["press", "pulse"],
+      "instruction": "Add these properties inside the existing `duration` object, keeping the values you already tuned:",
+      "source": "  press: 0.12,\n  pulse: 1.1,"
+    },
+    {
+      "kind": "token",
+      "token": "pressScale",
+      "members": null,
+      "instruction": "Add this export:",
+      "source": "export const pressScale = 0.97;"
+    },
+    {
+      "kind": "token",
+      "token": "tiltAngle",
+      "members": null,
+      "instruction": "Add this export:",
+      "source": "export const tiltAngle = 2.5;"
+    },
+    {
+      "kind": "token",
+      "token": "glow",
+      "members": null,
+      "instruction": "Add this export:",
+      "source": "export const glow = { from: 0, to: 24 } as const;"
+    },
+    {
+      "kind": "token",
+      "token": "pulseRepeat",
+      "members": null,
+      "instruction": "Add this export:",
+      "source": "// A finite count, not Infinity: the halo is a `filter`, and motion only cuts POSITIONAL keys\n// short under a reduced-motion preference — a looping glow would run forever with no escape.\nexport const pulseRepeat = 2;"
+    }
+  ]
 }

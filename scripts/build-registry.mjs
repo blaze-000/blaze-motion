@@ -23,6 +23,8 @@ const engineDir = "src/lib/motion";
 const presetDir = `${engineDir}/presets`;
 const docsFile = "src/lib/registry.ts";
 const configFile = `${engineDir}/config.ts`;
+const studioFile = "src/components/tools/config-studio.tsx";
+const emitOrderName = "CONFIG_EMIT_ORDER";
 const releasedFile = "scripts/released-config.json";
 const migrationFile = "config-migration.json";
 
@@ -44,6 +46,12 @@ const base = [
   {
     source: `${engineDir}/preset-core.ts`,
     target: "@lib/motion/preset-core.ts",
+    type: "registry:lib",
+    owner: "ours",
+  },
+  {
+    source: `${engineDir}/element-names.ts`,
+    target: "@lib/motion/element-names.ts",
     type: "registry:lib",
     owner: "ours",
   },
@@ -95,6 +103,8 @@ const catalog = [
     modules: ["stagger-parent", "stagger-child"],
   },
   { name: "blur-in", title: "blurIn", modules: ["blur-in"] },
+  { name: "pulse-glow", title: "pulseGlow", modules: ["pulse-glow"] },
+  { name: "tilt-hover", title: "tiltHover", modules: ["tilt-hover"] },
 ];
 
 const presetItems = new Set(catalog.map((item) => item.name));
@@ -217,9 +227,38 @@ function configStatements(source) {
   });
 }
 
-function configImports(source, fileName) {
+// A name-level diff cannot see `press` arrive inside the already-released `duration` object, so
+// every object token is compared property by property as well.
+function objectMembers(text, name) {
+  const file = ts.createSourceFile(configFile, text, ts.ScriptTarget.Latest);
+  for (const node of file.statements) {
+    if (!ts.isVariableStatement(node)) continue;
+    for (const declaration of node.declarationList.declarations) {
+      if (declaration.name.getText(file) !== name) continue;
+      let initialiser = declaration.initializer;
+      while (initialiser && ts.isAsExpression(initialiser))
+        initialiser = initialiser.expression;
+      if (!initialiser || !ts.isObjectLiteralExpression(initialiser))
+        return null;
+      return initialiser.properties
+        .filter((property) => Boolean(property.name))
+        .map((property) => ({
+          key:
+            ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)
+              ? property.name.text
+              : property.name.getText(file),
+          text: text.slice(property.getStart(file), property.getEnd()),
+        }));
+    }
+  }
+  return null;
+}
+
+// The imported NAME is only half the dependency: `duration.press` is what a preset actually
+// reads, and the name is already released while the member is not.
+function configUsage(source, fileName) {
   const file = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest);
-  const names = new Set();
+  const imported = new Map();
   for (const node of file.statements) {
     const isImport = ts.isImportDeclaration(node);
     if (!isImport && !ts.isExportDeclaration(node)) continue;
@@ -233,9 +272,28 @@ function configImports(source, fileName) {
     if (!clause || (!ts.isNamedImports(clause) && !ts.isNamedExports(clause)))
       continue;
     for (const element of clause.elements)
-      names.add((element.propertyName ?? element.name).text);
+      imported.set(
+        element.name.text,
+        (element.propertyName ?? element.name).text,
+      );
   }
-  return names;
+
+  const members = new Map();
+  const visit = (node) => {
+    if (
+      ts.isPropertyAccessExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      imported.has(node.expression.text)
+    ) {
+      const token = imported.get(node.expression.text);
+      if (!members.has(token)) members.set(token, new Set());
+      members.get(token).add(node.name.text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  ts.forEachChild(file, visit);
+
+  return { names: new Set(imported.values()), members };
 }
 
 // config.ts is the one file an update never ships, so a token added here cannot ride the update
@@ -260,35 +318,90 @@ async function collectConfigAdditions() {
   );
   if (!usable) return [];
 
-  for (const entry of engine) {
-    if (entry.source === configFile) continue;
-    const imported = configImports(
-      await readFile(path.join(root, entry.source), "utf8"),
-      entry.source,
-    );
-    for (const name of imported)
-      require_(
-        current.has(name) || name in released.tokens,
-        `${entry.source} imports \`${name}\` from config, but neither ${configFile} nor ${releasedFile} declares it.`,
-      );
-  }
-
   for (const name of Object.keys(released.tokens))
     require_(
       current.has(name),
       `${releasedFile} records \`${name}\` but ${configFile} no longer exports it — every existing install imports it from the one file an update cannot replace.`,
     );
 
-  return statements
-    .filter((statement) =>
-      statement.names.length
-        ? !statement.names.every((name) => name in released.tokens)
-        : !released.preamble.includes(statement.text),
-    )
-    .map((statement) => ({
-      token: statement.names.join(", ") || null,
-      source: statement.text,
-    }));
+  const additions = [];
+  const migratedTokens = new Set();
+  const migratedMembers = new Set();
+
+  for (const statement of statements) {
+    if (!statement.names.length) {
+      if (!released.preamble.includes(statement.text))
+        additions.push({
+          kind: "preamble",
+          token: null,
+          members: null,
+          instruction: "Add this above the exports, at the top of the file:",
+          source: statement.text,
+        });
+      continue;
+    }
+
+    if (statement.names.some((name) => !(name in released.tokens))) {
+      for (const name of statement.names) migratedTokens.add(name);
+      additions.push({
+        kind: "token",
+        token: statement.names.join(", "),
+        members: null,
+        instruction: "Add this export:",
+        source: statement.text,
+      });
+      continue;
+    }
+
+    for (const name of statement.names) {
+      const now = objectMembers(statement.text, name);
+      const before = objectMembers(released.tokens[name], name);
+      if (!now || !before) continue;
+      const known = new Set(before.map((property) => property.key));
+      const added = now.filter((property) => !known.has(property.key));
+      if (!added.length) continue;
+      for (const property of added)
+        migratedMembers.add(`${name}.${property.key}`);
+      additions.push({
+        kind: "member",
+        token: name,
+        members: added.map((property) => property.key),
+        instruction: `Add these properties inside the existing \`${name}\` object, keeping the values you already tuned:`,
+        source: added.map((property) => `  ${property.text},`).join("\n"),
+      });
+    }
+  }
+
+  const releasedMembers = new Map();
+  for (const [name, text] of Object.entries(released.tokens)) {
+    const parsed = objectMembers(text, name);
+    if (parsed) releasedMembers.set(name, new Set(parsed.map((p) => p.key)));
+  }
+
+  for (const entry of engine) {
+    if (entry.source === configFile) continue;
+    const { names, members } = configUsage(
+      await readFile(path.join(root, entry.source), "utf8"),
+      entry.source,
+    );
+    for (const name of names)
+      require_(
+        current.has(name) || name in released.tokens,
+        `${entry.source} imports \`${name}\` from config, but neither ${configFile} nor ${releasedFile} declares it.`,
+      );
+    for (const [name, keys] of members) {
+      if (migratedTokens.has(name)) continue;
+      const known = releasedMembers.get(name);
+      if (!known) continue;
+      for (const key of keys)
+        require_(
+          known.has(key) || migratedMembers.has(`${name}.${key}`),
+          `${entry.source} reads \`${name}.${key}\`, which ${releasedFile} does not record and ${migrationFile} does not list — an existing install taking this update would land a preset reading a key its own ${configFile} has never had.`,
+        );
+    }
+  }
+
+  return additions;
 }
 
 async function writeReleasedConfig() {
@@ -310,8 +423,11 @@ function migrationDocs(additions) {
   return [
     "This update needs new values in lib/motion/config.ts. That file is yours and this command",
     "never ships it, so paste these into your own copy or the new presets will not compile:",
-    "",
-    ...additions.map((addition) => addition.source),
+    ...additions.flatMap((addition) => [
+      "",
+      addition.instruction,
+      addition.source,
+    ]),
   ].join("\n");
 }
 
@@ -425,6 +541,77 @@ async function assertDocsAndItemsAgree() {
     );
 }
 
+// The studio hands a visitor a config.ts as a STRING, so a token it forgets to emit is invisible
+// to tsc, biome and next build — it only fails in the repo of whoever pasted the output.
+async function assertStudioEmitsEveryConfigToken() {
+  const source = await readFile(path.join(root, studioFile), "utf8");
+  const file = ts.createSourceFile(
+    studioFile,
+    source,
+    ts.ScriptTarget.Latest,
+    false,
+    ts.ScriptKind.TSX,
+  );
+
+  const emitted = new Set();
+  let listed = false;
+  const visit = (node) => {
+    if (
+      ts.isVariableDeclaration(node) &&
+      node.name.getText(file) === emitOrderName &&
+      node.initializer
+    ) {
+      let initialiser = node.initializer;
+      while (ts.isAsExpression(initialiser))
+        initialiser = initialiser.expression;
+      if (ts.isArrayLiteralExpression(initialiser)) {
+        listed = true;
+        for (const element of initialiser.elements)
+          if (ts.isStringLiteral(element)) emitted.add(element.text);
+      }
+    }
+    // A hand-written template is the shape this defect keeps coming back in, so its literal
+    // `export const <name>` text is read as an emission too rather than silently passing.
+    const chunks = ts.isNoSubstitutionTemplateLiteral(node)
+      ? [node.text]
+      : ts.isTemplateExpression(node)
+        ? [
+            node.head.text,
+            ...node.templateSpans.map((span) => span.literal.text),
+          ]
+        : [];
+    for (const chunk of chunks)
+      for (const match of chunk.matchAll(
+        /export\s+const\s+([A-Za-z_$][\w$]*)/g,
+      ))
+        emitted.add(match[1]);
+    ts.forEachChild(node, visit);
+  };
+  ts.forEachChild(file, visit);
+
+  require_(
+    listed,
+    `${studioFile} declares no \`${emitOrderName}\` array, so there is nothing proving which tokens its generated config.ts contains.`,
+  );
+  if (!listed) return;
+
+  const declared = new Set();
+  const configSource = await readFile(path.join(root, configFile), "utf8");
+  for (const statement of configStatements(configSource))
+    for (const name of statement.names) declared.add(name);
+
+  for (const name of declared)
+    require_(
+      emitted.has(name),
+      `${configFile} exports \`${name}\` but ${studioFile} never emits it — the config.ts the generator hands a visitor would not compile against the presets they install. Add "${name}" to \`${emitOrderName}\`.`,
+    );
+  for (const name of emitted)
+    require_(
+      declared.has(name),
+      `${studioFile} emits \`${name}\`, which ${configFile} does not export — the generated config.ts would declare a token no preset reads.`,
+    );
+}
+
 async function assertContentMatchesDisk(item) {
   for (const file of item.files ?? []) {
     const disk = await readFile(path.join(root, file.path), "utf8");
@@ -445,6 +632,7 @@ async function build() {
   const dependency = await motionDependency();
   await assertEngineIsFullyClaimed();
   await assertDocsAndItemsAgree();
+  await assertStudioEmitsEveryConfigToken();
   if (release && !check) await writeReleasedConfig();
   const additions = await collectConfigAdditions();
 

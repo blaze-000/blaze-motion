@@ -26,6 +26,11 @@
           "target": "@lib/motion/preset-core.ts"
         },
         {
+          "path": "src/lib/motion/element-names.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/element-names.ts"
+        },
+        {
           "path": "src/lib/motion/elements.ts",
           "type": "registry:lib",
           "target": "@lib/motion/elements.ts"
@@ -104,6 +109,16 @@
           "path": "src/lib/motion/presets/blur-in.ts",
           "type": "registry:lib",
           "target": "@lib/motion/presets/blur-in.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/pulse-glow.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/pulse-glow.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/tilt-hover.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/tilt-hover.ts"
         }
       ],
       "docs": "Requires React 19 — the provider uses React 19-only APIs (context-as-provider,\nref as a plain prop) and breaks on React 18.\n\nWrap your app once, in the root layout:\n  import { MotionProvider } from \"@/lib/motion\";\n  <MotionProvider>{children}</MotionProvider>\n\nThen spread a preset onto an element your markup already has. Presets are not\nre-exported from the barrel, so each one is imported from its own file:\n  import { Section } from \"@/lib/motion\";\n  import { fadeUp } from \"@/lib/motion/presets/fade-up\";\n  <Section {...fadeUp}>...</Section>\n\nThis command installs every preset. /r/fade-up.json and its siblings install one preset\neach and pull the engine in behind them.\n\nEvery tunable number lives in lib/motion/config.ts and is yours. To pull new presets later,\nre-run the same command against /r/motion-engine.json with --overwrite: it ships every file\nexcept your config, so your values survive the update."
@@ -124,6 +139,11 @@
           "path": "src/lib/motion/preset-core.ts",
           "type": "registry:lib",
           "target": "@lib/motion/preset-core.ts"
+        },
+        {
+          "path": "src/lib/motion/element-names.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/element-names.ts"
         },
         {
           "path": "src/lib/motion/elements.ts",
@@ -199,8 +219,19 @@
           "path": "src/lib/motion/presets/blur-in.ts",
           "type": "registry:lib",
           "target": "@lib/motion/presets/blur-in.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/pulse-glow.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/pulse-glow.ts"
+        },
+        {
+          "path": "src/lib/motion/presets/tilt-hover.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/tilt-hover.ts"
         }
-      ]
+      ],
+      "docs": "This update needs new values in lib/motion/config.ts. That file is yours and this command\nnever ships it, so paste these into your own copy or the new presets will not compile:\n\nAdd these properties inside the existing `duration` object, keeping the values you already tuned:\n  press: 0.12,\n  pulse: 1.1,\n\nAdd this export:\nexport const pressScale = 0.97;\n\nAdd this export:\nexport const tiltAngle = 2.5;\n\nAdd this export:\nexport const glow = { from: 0, to: 24 } as const;\n\nAdd this export:\n// A finite count, not Infinity: the halo is a `filter`, and motion only cuts POSITIONAL keys\n// short under a reduced-motion preference — a looping glow would run forever with no escape.\nexport const pulseRepeat = 2;"
     },
     {
       "name": "motion-base",
@@ -223,6 +254,11 @@
           "path": "src/lib/motion/preset-core.ts",
           "type": "registry:lib",
           "target": "@lib/motion/preset-core.ts"
+        },
+        {
+          "path": "src/lib/motion/element-names.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/element-names.ts"
         },
         {
           "path": "src/lib/motion/elements.ts",
@@ -449,6 +485,40 @@
         }
       ],
       "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { blurIn } from \"@/lib/motion/presets/blur-in\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config."
+    },
+    {
+      "name": "pulse-glow",
+      "type": "registry:lib",
+      "title": "pulseGlow preset",
+      "description": "The pulseGlow entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
+      "registryDependencies": [
+        "https://motion.asmitsah.dev/r/motion-base.json"
+      ],
+      "files": [
+        {
+          "path": "src/lib/motion/presets/pulse-glow.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/pulse-glow.ts"
+        }
+      ],
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { pulseGlow } from \"@/lib/motion/presets/pulse-glow\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config."
+    },
+    {
+      "name": "tilt-hover",
+      "type": "registry:lib",
+      "title": "tiltHover preset",
+      "description": "The tiltHover entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
+      "registryDependencies": [
+        "https://motion.asmitsah.dev/r/motion-base.json"
+      ],
+      "files": [
+        {
+          "path": "src/lib/motion/presets/tilt-hover.ts",
+          "type": "registry:lib",
+          "target": "@lib/motion/presets/tilt-hover.ts"
+        }
+      ],
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { tiltHover } from \"@/lib/motion/presets/tilt-hover\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config."
     }
   ]
 }

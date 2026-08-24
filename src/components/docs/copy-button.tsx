@@ -11,8 +11,7 @@ import { cn } from "@/lib/utils";
 
 type CopyState = "idle" | "copied" | "failed";
 
-const LABEL: Record<CopyState, string> = {
-  idle: "Copy to clipboard",
+const FEEDBACK: Record<Exclude<CopyState, "idle">, string> = {
   copied: "Copied",
   failed: "Copy failed — select the code and copy manually",
 };
@@ -25,9 +24,11 @@ const ICON: Record<CopyState, typeof RiFileCopyLine> = {
 
 export function CopyButton({
   value,
+  label = "Copy to clipboard",
   className,
 }: {
   value: string;
+  label?: string;
   className?: string;
 }) {
   const [state, setState] = useState<CopyState>("idle");
@@ -49,16 +50,17 @@ export function CopyButton({
   }
 
   const Icon = ICON[state];
+  const message = state === "idle" ? label : FEEDBACK[state];
 
   return (
     <Button
       variant="ghost"
       size="icon-lg"
-      aria-label={LABEL[state]}
+      aria-label={message}
       onClick={handleCopy}
       className={cn(
         "relative text-ink-soft",
-        state === "copied" && "text-green",
+        state === "copied" && "text-green-ink",
         state === "failed" && "text-destructive",
         className,
       )}
@@ -71,7 +73,7 @@ export function CopyButton({
         />
       )}
       <span aria-live="polite" className="sr-only">
-        {state === "idle" ? "" : LABEL[state]}
+        {state === "idle" ? "" : message}
       </span>
     </Button>
   );

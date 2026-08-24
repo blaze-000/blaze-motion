@@ -22,6 +22,12 @@ export function SiteHeader() {
           >
             Components
           </Link>
+          <Link
+            href="/config-generator"
+            className="inline-flex h-11 items-center rounded-sm px-3 text-sm font-semibold whitespace-nowrap text-ink-soft transition-colors hover:bg-paper-2 hover:text-ink md:h-8"
+          >
+            Config Studio
+          </Link>
           {SOURCE_URL && (
             <Link
               href={SOURCE_URL}

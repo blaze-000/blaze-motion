@@ -7,7 +7,7 @@
   "files": [
     {
       "path": "src/lib/motion/index.ts",
-      "content": "// No \"use client\" here — a Server Component renders these client-reference elements directly.\n// Presets are NOT re-exported: naming a file the consumer never installed breaks their build.\n\nexport * from \"./config\";\nexport * from \"./elements\";\nexport {\n  type TargetPreset,\n  type VariantPreset,\n  withDelay,\n} from \"./preset-core\";\nexport * from \"./provider\";\n",
+      "content": "// No \"use client\" here — a Server Component renders these client-reference elements directly.\n// Presets are NOT re-exported: naming a file the consumer never installed breaks their build.\n\nexport * from \"./config\";\nexport * from \"./element-names\";\nexport * from \"./elements\";\nexport {\n  type TargetPreset,\n  type VariantPreset,\n  withDelay,\n} from \"./preset-core\";\nexport * from \"./provider\";\n",
       "type": "registry:lib",
       "target": "@lib/motion/index.ts"
     },
@@ -16,6 +16,12 @@
       "content": "import type { MotionProps, Transition, Variants } from \"motion/react\";\nimport { duration, ease } from \"./config\";\n\n// A preset setting no opacity key is deliberate — an opacity gate SSRs the element invisible\n// until hydration runs. `variants?: never` makes withDelay(staggerParent) a compile error.\nexport type TargetPreset = MotionProps & {\n  transition: Transition;\n  variants?: never;\n};\nexport type VariantPreset = MotionProps & { variants: Variants };\n\nexport const base: Transition = { duration: duration.base, ease };\nexport const quick: Transition = { duration: duration.fast, ease };\n\nexport function withDelay(preset: TargetPreset, delay: number): TargetPreset {\n  return { ...preset, transition: { ...preset.transition, delay } };\n}\n",
       "type": "registry:lib",
       "target": "@lib/motion/preset-core.ts"
+    },
+    {
+      "path": "src/lib/motion/element-names.ts",
+      "content": "// No \"use client\" here — Server Components interpolate ELEMENT_COUNT into strings, and across a\n// client boundary the count arrives as a proxy that stringifies to a thrown error, not a number.\n\nimport type * as ReactM from \"motion/react-m\";\n\nconst HTML_ELEMENT_NAMES = [\n  \"a\",\n  \"abbr\",\n  \"address\",\n  \"area\",\n  \"article\",\n  \"aside\",\n  \"audio\",\n  \"b\",\n  \"bdi\",\n  \"bdo\",\n  \"blockquote\",\n  \"button\",\n  \"canvas\",\n  \"caption\",\n  \"cite\",\n  \"code\",\n  \"col\",\n  \"colgroup\",\n  \"data\",\n  \"datalist\",\n  \"dd\",\n  \"del\",\n  \"details\",\n  \"dfn\",\n  \"dialog\",\n  \"div\",\n  \"dl\",\n  \"dt\",\n  \"em\",\n  \"embed\",\n  \"fieldset\",\n  \"figcaption\",\n  \"figure\",\n  \"footer\",\n  \"form\",\n  \"h1\",\n  \"h2\",\n  \"h3\",\n  \"h4\",\n  \"h5\",\n  \"h6\",\n  \"header\",\n  \"hgroup\",\n  \"hr\",\n  \"i\",\n  \"iframe\",\n  \"img\",\n  \"input\",\n  \"ins\",\n  \"kbd\",\n  \"label\",\n  \"legend\",\n  \"li\",\n  \"main\",\n  \"map\",\n  \"mark\",\n  \"menu\",\n  \"meter\",\n  \"nav\",\n  \"object\",\n  \"ol\",\n  \"optgroup\",\n  \"option\",\n  \"output\",\n  \"p\",\n  \"picture\",\n  \"pre\",\n  \"progress\",\n  \"q\",\n  \"rp\",\n  \"rt\",\n  \"ruby\",\n  \"s\",\n  \"samp\",\n  \"section\",\n  \"select\",\n  \"small\",\n  \"source\",\n  \"span\",\n  \"strong\",\n  \"sub\",\n  \"summary\",\n  \"sup\",\n  \"table\",\n  \"tbody\",\n  \"td\",\n  \"textarea\",\n  \"tfoot\",\n  \"th\",\n  \"thead\",\n  \"time\",\n  \"tr\",\n  \"track\",\n  \"u\",\n  \"ul\",\n  \"video\",\n  \"wbr\",\n] as const satisfies readonly (keyof typeof ReactM)[];\n\nexport const ELEMENT_COUNT = HTML_ELEMENT_NAMES.length;\n",
+      "type": "registry:lib",
+      "target": "@lib/motion/element-names.ts"
     },
     {
       "path": "src/lib/motion/elements.ts",
@@ -106,7 +112,20 @@
       "content": "import { blur, fade, viewport } from \"../config\";\nimport { base, type TargetPreset } from \"../preset-core\";\n\n// Both states carry the same filter function in the same order — motion falls back to an\n// instant cut the moment the number of interpolatable values differs (e.g. a `none` target).\nexport const blurIn: TargetPreset = {\n  initial: { opacity: fade.from, filter: `blur(${blur.from}px)` },\n  whileInView: { opacity: fade.to, filter: `blur(${blur.to}px)` },\n  viewport,\n  transition: base,\n};\n",
       "type": "registry:lib",
       "target": "@lib/motion/presets/blur-in.ts"
+    },
+    {
+      "path": "src/lib/motion/presets/pulse-glow.ts",
+      "content": "import {\n  duration,\n  ease,\n  fade,\n  glow,\n  pulseRepeat,\n  rest,\n  viewport,\n  zoom,\n} from \"../config\";\nimport { base, type TargetPreset } from \"../preset-core\";\n\n// The interactive states carry their own transition: without it they inherit the entrance's\n// duration.base, and a ~100ms press only reaches a tenth of the way to its target.\nexport const pulseGlow: TargetPreset = {\n  // currentColor, never a token: the engine installs into projects that have none of this one's CSS variables.\n  initial: {\n    opacity: fade.from,\n    scale: zoom.in,\n    filter: `drop-shadow(0 0 ${glow.from}px currentColor)`,\n  },\n  whileInView: {\n    opacity: fade.to,\n    scale: rest.scale,\n    filter: `drop-shadow(0 0 ${glow.to}px currentColor)`,\n  },\n  whileHover: {\n    scale: zoom.out,\n    transition: { duration: duration.press, ease },\n  },\n  viewport,\n  transition: {\n    ...base,\n    filter: {\n      duration: duration.pulse,\n      ease,\n      repeat: pulseRepeat,\n      repeatType: \"mirror\",\n    },\n  },\n};\n",
+      "type": "registry:lib",
+      "target": "@lib/motion/presets/pulse-glow.ts"
+    },
+    {
+      "path": "src/lib/motion/presets/tilt-hover.ts",
+      "content": "import {\n  duration,\n  ease,\n  pressScale,\n  rest,\n  tiltAngle,\n  viewport,\n  zoom,\n} from \"../config\";\nimport { base, type TargetPreset } from \"../preset-core\";\n\n// The interactive states carry their own transition: without it they inherit the entrance's\n// duration.base, and a ~100ms press only reaches a tenth of the way to its target.\nexport const tiltHover: TargetPreset = {\n  initial: { scale: zoom.in },\n  whileInView: { scale: rest.scale },\n  whileHover: {\n    scale: zoom.out,\n    rotate: tiltAngle,\n    transition: { duration: duration.press, ease },\n  },\n  whileTap: {\n    scale: pressScale,\n    transition: { duration: duration.press, ease },\n  },\n  viewport,\n  transition: base,\n};\n",
+      "type": "registry:lib",
+      "target": "@lib/motion/presets/tilt-hover.ts"
     }
   ],
+  "docs": "This update needs new values in lib/motion/config.ts. That file is yours and this command\nnever ships it, so paste these into your own copy or the new presets will not compile:\n\nAdd these properties inside the existing `duration` object, keeping the values you already tuned:\n  press: 0.12,\n  pulse: 1.1,\n\nAdd this export:\nexport const pressScale = 0.97;\n\nAdd this export:\nexport const tiltAngle = 2.5;\n\nAdd this export:\nexport const glow = { from: 0, to: 24 } as const;\n\nAdd this export:\n// A finite count, not Infinity: the halo is a `filter`, and motion only cuts POSITIONAL keys\n// short under a reduced-motion preference — a looping glow would run forever with no escape.\nexport const pulseRepeat = 2;",
   "type": "registry:lib"
 }

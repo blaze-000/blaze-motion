@@ -16,12 +16,13 @@ export function InstallCommand({ className }: { className?: string }) {
         tabIndex={0}
         role="region"
         aria-label="Install command"
-        className="min-w-0 flex-1 overflow-x-auto font-mono text-sm whitespace-nowrap text-ink"
+        className="no-scrollbar min-w-0 flex-1 overflow-x-auto font-mono text-sm whitespace-nowrap text-ink"
       >
         {installCommand}
       </code>
       <CopyButton
         value={installCommand}
+        label="Copy install command"
         className="size-11 shrink-0 md:size-8"
       />
     </div>

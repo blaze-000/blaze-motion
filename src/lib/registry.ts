@@ -1,28 +1,17 @@
-import type { ComponentType } from "react";
-import { BlurInDemo } from "@/components/demos/blur-in-demo";
-import { FadeDownDemo } from "@/components/demos/fade-down-demo";
-import { FadeLeftDemo } from "@/components/demos/fade-left-demo";
-import { FadeRightDemo } from "@/components/demos/fade-right-demo";
-import { FadeUpDemo } from "@/components/demos/fade-up-demo";
-import { SlideDownDemo } from "@/components/demos/slide-down-demo";
-import { SlideLeftDemo } from "@/components/demos/slide-left-demo";
-import { SlideRightDemo } from "@/components/demos/slide-right-demo";
-import { SlideUpDemo } from "@/components/demos/slide-up-demo";
-import { StaggerDemo } from "@/components/demos/stagger-demo";
-import { ZoomInDemo } from "@/components/demos/zoom-in-demo";
-import { ZoomOutDemo } from "@/components/demos/zoom-out-demo";
 import { type TargetPreset, type VariantPreset, viewport } from "@/lib/motion";
 import { blurIn } from "@/lib/motion/presets/blur-in";
 import { fadeDown } from "@/lib/motion/presets/fade-down";
 import { fadeLeft } from "@/lib/motion/presets/fade-left";
 import { fadeRight } from "@/lib/motion/presets/fade-right";
 import { fadeUp } from "@/lib/motion/presets/fade-up";
+import { pulseGlow } from "@/lib/motion/presets/pulse-glow";
 import { slideDown } from "@/lib/motion/presets/slide-down";
 import { slideLeft } from "@/lib/motion/presets/slide-left";
 import { slideRight } from "@/lib/motion/presets/slide-right";
 import { slideUp } from "@/lib/motion/presets/slide-up";
 import { staggerChild } from "@/lib/motion/presets/stagger-child";
 import { staggerParent } from "@/lib/motion/presets/stagger-parent";
+import { tiltHover } from "@/lib/motion/presets/tilt-hover";
 import { zoomIn } from "@/lib/motion/presets/zoom-in";
 import { zoomOut } from "@/lib/motion/presets/zoom-out";
 import { SITE_URL } from "@/lib/seo";
@@ -35,12 +24,14 @@ const catalog = {
   fadeLeft,
   fadeRight,
   fadeUp,
+  pulseGlow,
   slideDown,
   slideLeft,
   slideRight,
   slideUp,
   staggerChild,
   staggerParent,
+  tiltHover,
   zoomIn,
   zoomOut,
 } satisfies Record<string, TargetPreset | VariantPreset>;
@@ -50,12 +41,30 @@ export type PresetName = keyof typeof catalog;
 const modulePath = (name: PresetName) =>
   `@/lib/motion/presets/${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
 
-const registryCommand = (item: string) =>
-  `npx shadcn@latest add ${SITE_URL}/r/${item}.json`;
+export const PACKAGE_MANAGERS = ["npm", "pnpm", "yarn", "bun"] as const;
+
+export type PackageManager = (typeof PACKAGE_MANAGERS)[number];
+
+const runner: Record<PackageManager, string> = {
+  npm: "npx",
+  pnpm: "pnpm dlx",
+  yarn: "yarn dlx",
+  bun: "bunx --bun",
+};
+
+const registryCommand = (item: string, manager: PackageManager = "npm") =>
+  `${runner[manager]} shadcn@latest add ${SITE_URL}/r/${item}.json`;
 
 export const REGISTRY_ITEM = "motion";
 
 export const installCommand = registryCommand(REGISTRY_ITEM);
+
+export function installCommandFor(
+  manager: PackageManager,
+  item: string = REGISTRY_ITEM,
+): string {
+  return registryCommand(item, manager);
+}
 
 export type TargetRow = {
   key: string;
@@ -67,15 +76,12 @@ export type TargetRow = {
 
 export type ConfigRow = { key: string; value: string; source: string };
 
-export type Demo = { component: ComponentType; file: string };
-
 export type PresetEntry = {
   slug: string;
   title: string;
   exports: PresetName[];
   summary: string;
   usage: string;
-  demo: Demo;
   targets: TargetRow[];
   transition: ConfigRow[];
 };
@@ -264,7 +270,6 @@ export const presets = [
     summary:
       "The headline entrance. Content fades in from transparent while travelling up into its resting position as it enters the viewport.",
     usage: usageSnippet({ element: "Section", exportName: "fadeUp" }),
-    demo: { component: FadeUpDemo, file: "fade-up-demo.tsx" },
     targets: targetRows("fadeUp", fadeUp, {
       opacity: "fade.from → fade.to",
       y: "travel.md → rest.y",
@@ -284,7 +289,6 @@ export const presets = [
     summary:
       "Starts above its resting position and fades in on the way down, which reads well for panels that belong to something overhead.",
     usage: usageSnippet({ element: "Section", exportName: "fadeDown" }),
-    demo: { component: FadeDownDemo, file: "fade-down-demo.tsx" },
     targets: targetRows("fadeDown", fadeDown, {
       opacity: "fade.from → fade.to",
       y: "-travel.md → rest.y",
@@ -304,7 +308,6 @@ export const presets = [
     summary:
       "Enters from the right and fades leftward into rest, suiting content that should read as arriving from off the right edge.",
     usage: usageSnippet({ element: "Section", exportName: "fadeLeft" }),
-    demo: { component: FadeLeftDemo, file: "fade-left-demo.tsx" },
     targets: targetRows("fadeLeft", fadeLeft, {
       opacity: "fade.from → fade.to",
       x: "travel.md → rest.x",
@@ -324,7 +327,6 @@ export const presets = [
     summary:
       "The mirror of fadeLeft on the x axis: it starts to the left of rest and fades rightward into place.",
     usage: usageSnippet({ element: "Section", exportName: "fadeRight" }),
-    demo: { component: FadeRightDemo, file: "fade-right-demo.tsx" },
     targets: targetRows("fadeRight", fadeRight, {
       opacity: "fade.from → fade.to",
       x: "-travel.md → rest.x",
@@ -344,7 +346,6 @@ export const presets = [
     summary:
       "Travels up into its resting position over a short offset, animating the y transform and nothing else.",
     usage: usageSnippet({ element: "Section", exportName: "slideUp" }),
-    demo: { component: SlideUpDemo, file: "slide-up-demo.tsx" },
     targets: targetRows("slideUp", slideUp, { y: "travel.sm → rest.y" }),
     transition: [
       ...transitionRows("slideUp", slideUp, {
@@ -361,7 +362,6 @@ export const presets = [
     summary:
       "Starts above its resting position and settles down into place, animating the y transform and nothing else.",
     usage: usageSnippet({ element: "Section", exportName: "slideDown" }),
-    demo: { component: SlideDownDemo, file: "slide-down-demo.tsx" },
     targets: targetRows("slideDown", slideDown, { y: "-travel.sm → rest.y" }),
     transition: [
       ...transitionRows("slideDown", slideDown, {
@@ -378,7 +378,6 @@ export const presets = [
     summary:
       "Enters from the right and travels leftward into rest, animating the x transform and nothing else.",
     usage: usageSnippet({ element: "Section", exportName: "slideLeft" }),
-    demo: { component: SlideLeftDemo, file: "slide-left-demo.tsx" },
     targets: targetRows("slideLeft", slideLeft, { x: "travel.sm → rest.x" }),
     transition: [
       ...transitionRows("slideLeft", slideLeft, {
@@ -395,7 +394,6 @@ export const presets = [
     summary:
       "Enters from the left and travels rightward into rest, animating the x transform and nothing else.",
     usage: usageSnippet({ element: "Section", exportName: "slideRight" }),
-    demo: { component: SlideRightDemo, file: "slide-right-demo.tsx" },
     targets: targetRows("slideRight", slideRight, { x: "-travel.sm → rest.x" }),
     transition: [
       ...transitionRows("slideRight", slideRight, {
@@ -412,7 +410,6 @@ export const presets = [
     summary:
       "Scales up from slightly smaller than rest until it settles at full size, animating scale and nothing else.",
     usage: usageSnippet({ element: "Section", exportName: "zoomIn" }),
-    demo: { component: ZoomInDemo, file: "zoom-in-demo.tsx" },
     targets: targetRows("zoomIn", zoomIn, { scale: "zoom.in → rest.scale" }),
     transition: [
       ...transitionRows("zoomIn", zoomIn, {
@@ -429,7 +426,6 @@ export const presets = [
     summary:
       "Eases down from slightly larger than rest to full size, reading as a recede rather than a growth.",
     usage: usageSnippet({ element: "Section", exportName: "zoomOut" }),
-    demo: { component: ZoomOutDemo, file: "zoom-out-demo.tsx" },
     targets: targetRows("zoomOut", zoomOut, { scale: "zoom.out → rest.scale" }),
     transition: [
       ...transitionRows("zoomOut", zoomOut, {
@@ -446,7 +442,6 @@ export const presets = [
     summary:
       "A pair that lands a list one item at a time: staggerParent times the sequence, staggerChild plays each item. The parent animates nothing of its own — it names the hidden and visible variants its children inherit and the step between them. The child carries the opacity and y, and needs a parent above it.",
     usage: staggerUsage,
-    demo: { component: StaggerDemo, file: "stagger-demo.tsx" },
     targets: variantTargetRows("staggerChild", staggerChild, {
       opacity: "fade.from → fade.to",
       y: "travel.sm → rest.y",
@@ -469,13 +464,51 @@ export const presets = [
     summary:
       "Resolves a blur filter to zero while fading in from transparent, so the content settles into focus instead of travelling from a direction.",
     usage: usageSnippet({ element: "Section", exportName: "blurIn" }),
-    demo: { component: BlurInDemo, file: "blur-in-demo.tsx" },
     targets: targetRows("blurIn", blurIn, {
       opacity: "fade.from → fade.to",
       filter: "blur.from → blur.to",
     }),
     transition: [
       ...transitionRows("blurIn", blurIn, {
+        duration: "duration.base",
+        ease: "ease",
+      }),
+      ...viewportRows,
+    ],
+  },
+  {
+    slug: "pulse-glow",
+    title: "pulseGlow",
+    exports: ["pulseGlow"],
+    summary:
+      "Fades in from transparent and scales up from just under rest while a drop-shadow halo swells, falls away and swells back, settling lit rather than dark. The halo is drawn in currentColor, so it takes the colour the element already has and needs no palette from this engine. The pulse repeats a fixed number of times instead of looping, because the halo is a filter and a reduced-motion preference does not cut filters short. Hovering swells the element past full size on its own press-length transition.",
+    usage: usageSnippet({ element: "Section", exportName: "pulseGlow" }),
+    targets: targetRows("pulseGlow", pulseGlow, {
+      opacity: "fade.from → fade.to",
+      scale: "zoom.in → rest.scale",
+      filter: "glow.from → glow.to",
+    }),
+    transition: [
+      ...transitionRows("pulseGlow", pulseGlow, {
+        duration: "duration.base",
+        ease: "ease",
+        filter: "duration.pulse, ease, pulseRepeat",
+      }),
+      ...viewportRows,
+    ],
+  },
+  {
+    slug: "tilt-hover",
+    title: "tiltHover",
+    exports: ["tiltHover"],
+    summary:
+      "Scales up into rest on entry, then tips a few degrees off square and swells past full size while hovered, and compresses to the press scale on tap. Both interactive states run on their own press-length transition, so the feedback lands under the pointer rather than at entrance speed. The entrance itself is the same scale-up zoomIn plays; the tilt and the press are what this preset adds.",
+    usage: usageSnippet({ element: "Section", exportName: "tiltHover" }),
+    targets: targetRows("tiltHover", tiltHover, {
+      scale: "zoom.in → rest.scale",
+    }),
+    transition: [
+      ...transitionRows("tiltHover", tiltHover, {
         duration: "duration.base",
         ease: "ease",
       }),

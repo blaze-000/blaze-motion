@@ -2,6 +2,7 @@
 // Presets are NOT re-exported: naming a file the consumer never installed breaks their build.
 
 export * from "./config";
+export * from "./element-names";
 export * from "./elements";
 export {
   type TargetPreset,

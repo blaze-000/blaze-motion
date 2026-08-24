@@ -23,9 +23,14 @@
   --color-clip: #3e86c9;
   --color-clip-soft: #e2eefa;
   --color-clip-ink: #2c6196;
+  /* A `-fill-ink` rides ON its fill and re-points with it; `--color-clip-ink`
+     is the opposite — a clip-toned foreground for text on paper. */
+  --color-clip-fill-ink: #05101d;
 
   --color-green: #3fae78;
   --color-green-soft: #e2f3e9;
+  --color-green-ink: #266948;
+  --color-green-fill-ink: #0f2b1d;
 
   --font-display:
     var(--font-fredoka), "Fredoka", ui-sans-serif, system-ui, sans-serif;
@@ -73,6 +78,25 @@
   --animate-slide-right: bc-slide-right 2.6s ease-in-out infinite;
   --animate-wave: bc-wave 1.4s ease-in-out infinite;
   --animate-mascot-drift: bm-drift 4.5s ease-in-out infinite;
+  --animate-marquee: bc-marquee 38s linear infinite;
+  --animate-marquee-reverse: bc-marquee-reverse 42s linear infinite;
+
+  @keyframes bc-marquee {
+    0% {
+      transform: translateX(0%);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes bc-marquee-reverse {
+    0% {
+      transform: translateX(-50%);
+    }
+    100% {
+      transform: translateX(0%);
+    }
+  }
 
   @keyframes bc-bob {
     0%,
@@ -255,9 +279,12 @@
   --color-clip: #5e9fdb;
   --color-clip-soft: #1e2a3a;
   --color-clip-ink: #a6cbec;
+  --color-clip-fill-ink: #0d1f33;
 
   --color-green: #54c896;
   --color-green-soft: #15281e;
+  --color-green-ink: #84d7b3;
+  --color-green-fill-ink: #163a26;
 
   --shadow-rgb: 0, 0, 0;
   --blaze-rgb: 232, 89, 15;

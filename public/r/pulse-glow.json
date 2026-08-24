@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pulse-glow",
+  "title": "pulseGlow preset",
+  "description": "The pulseGlow entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
+  "registryDependencies": ["https://motion.asmitsah.dev/r/motion-base.json"],
+  "files": [
+    {
+      "path": "src/lib/motion/presets/pulse-glow.ts",
+      "content": "import {\n  duration,\n  ease,\n  fade,\n  glow,\n  pulseRepeat,\n  rest,\n  viewport,\n  zoom,\n} from \"../config\";\nimport { base, type TargetPreset } from \"../preset-core\";\n\n// The interactive states carry their own transition: without it they inherit the entrance's\n// duration.base, and a ~100ms press only reaches a tenth of the way to its target.\nexport const pulseGlow: TargetPreset = {\n  // currentColor, never a token: the engine installs into projects that have none of this one's CSS variables.\n  initial: {\n    opacity: fade.from,\n    scale: zoom.in,\n    filter: `drop-shadow(0 0 ${glow.from}px currentColor)`,\n  },\n  whileInView: {\n    opacity: fade.to,\n    scale: rest.scale,\n    filter: `drop-shadow(0 0 ${glow.to}px currentColor)`,\n  },\n  whileHover: {\n    scale: zoom.out,\n    transition: { duration: duration.press, ease },\n  },\n  viewport,\n  transition: {\n    ...base,\n    filter: {\n      duration: duration.pulse,\n      ease,\n      repeat: pulseRepeat,\n      repeatType: \"mirror\",\n    },\n  },\n};\n",
+      "type": "registry:lib",
+      "target": "@lib/motion/presets/pulse-glow.ts"
+    }
+  ],
+  "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { pulseGlow } from \"@/lib/motion/presets/pulse-glow\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config.",
+  "type": "registry:lib"
+}

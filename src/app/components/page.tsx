@@ -45,10 +45,14 @@ export default async function ComponentsPage() {
         </p>
         <Steps>
           <Step title="Add the engine">
-            <CodeBlock code={installCommand} lang="bash" />
+            <CodeBlock
+              code={installCommand}
+              lang="bash"
+              label="engine install command"
+            />
           </Step>
           <Step title="Mount the provider once, at the root">
-            <CodeBlock code={providerSnippet} />
+            <CodeBlock code={providerSnippet} label="provider setup snippet" />
             <p className="text-body text-ink-soft">
               A lazily-loaded feature bundle behind{" "}
               <span className="font-mono">LazyMotion strict</span>, with{" "}
@@ -65,7 +69,7 @@ export default async function ComponentsPage() {
       </DocSection>
 
       <DocSection id="usage" title="Usage">
-        <CodeBlock code={fadeUpSnippet} />
+        <CodeBlock code={fadeUpSnippet} label="usage snippet" />
         <p className="max-w-2xl text-body text-ink-soft">
           A preset is a plain object and the barrel carries no{" "}
           <span className="font-mono">&quot;use client&quot;</span>, so a Server
@@ -80,12 +84,12 @@ export default async function ComponentsPage() {
             Every tunable number lives here. No literal value appears anywhere
             else; every preset derives from this file.
           </p>
-          <CodeBlock code={configSnippet} lang="ts" />
+          <CodeBlock code={configSnippet} lang="ts" label="config.ts file" />
         </div>
 
         <div className="flex flex-col gap-4">
           <h3 className="text-lg font-medium">Once — after the spread</h3>
-          <CodeBlock code={overrideSnippet} />
+          <CodeBlock code={overrideSnippet} label="one-off override snippet" />
         </div>
 
         <div className="flex flex-col gap-4">
@@ -95,7 +99,7 @@ export default async function ComponentsPage() {
             sequences siblings that are not a list — a stagger needs one parent
             owning the variants and children that inherit them.
           </p>
-          <CodeBlock code={delaySnippet} />
+          <CodeBlock code={delaySnippet} label="withDelay sequencing snippet" />
         </div>
       </DocSection>
 
@@ -111,7 +115,11 @@ export default async function ComponentsPage() {
           <span className="font-mono">staggerParent</span> and{" "}
           <span className="font-mono">staggerChild</span> are.
         </p>
-        <CodeBlock code={customPresetSnippet} lang="ts" />
+        <CodeBlock
+          code={customPresetSnippet}
+          lang="ts"
+          label="custom preset snippet"
+        />
       </DocSection>
 
       <DocSection id="catalog" title="Presets">

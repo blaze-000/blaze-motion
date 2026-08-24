@@ -32,14 +32,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // No data-theme in the SSR markup: the light palette is the unattributed
-    // default, so a JS-less client already lands on it. next-themes adds the
-    // attribute before paint, which is what suppressHydrationWarning covers.
+    // No data-theme in the SSR markup: the light palette is the unattributed default,
+    // so a JS-less client lands on it. The head script writes the attribute before the
+    // first paint, which is the mismatch suppressHydrationWarning covers.
     <html
       lang="en"
       suppressHydrationWarning
       className={`${fredoka.variable} ${nunito.variable} h-full`}
     >
+      <head>
+        <script>{`(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`}</script>
+      </head>
       <body className="flex min-h-full flex-col">
         <Link
           href="#main"

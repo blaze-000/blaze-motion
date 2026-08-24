@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CodeBlock, DemoSource } from "@/components/docs/code-block";
+import { CodeBlock } from "@/components/docs/code-block";
 import { DocSection } from "@/components/docs/doc-section";
 import { DocTabs } from "@/components/docs/doc-tabs";
-import { PreviewFrame } from "@/components/docs/preview-frame";
+import { PresetPreviewStage } from "@/components/docs/preset-preview-stage";
 import { ConfigTable, TargetTable } from "@/components/docs/props-table";
 import {
   getPreset,
@@ -39,8 +39,6 @@ export default async function PresetPage({
   const preset = getPreset(slug);
   if (!preset) notFound();
 
-  const Demo = preset.demo.component;
-
   return (
     <article className="flex flex-col gap-16">
       <header>
@@ -54,27 +52,35 @@ export default async function PresetPage({
         tabs={[
           {
             value: "preview",
-            label: "Preview",
-            content: (
-              <PreviewFrame>
-                <Demo />
-              </PreviewFrame>
-            ),
+            label: "Interactive Preview",
+            content: <PresetPreviewStage preset={preset} />,
           },
           {
             value: "code",
             label: "Code",
-            content: <DemoSource file={preset.demo.file} />,
+            content: (
+              <CodeBlock
+                code={preset.usage}
+                label={`${preset.title} preview code`}
+              />
+            ),
           },
         ]}
       />
 
       <DocSection id="usage" title="Usage">
-        <CodeBlock code={preset.usage} />
+        <CodeBlock
+          code={preset.usage}
+          label={`${preset.title} usage snippet`}
+        />
       </DocSection>
 
       <DocSection id="installation" title="Installation">
-        <CodeBlock code={presetInstallCommand(preset)} lang="bash" />
+        <CodeBlock
+          code={presetInstallCommand(preset)}
+          lang="bash"
+          label={`${preset.title} install command`}
+        />
       </DocSection>
 
       <DocSection id="props" title="Props and tokens">
