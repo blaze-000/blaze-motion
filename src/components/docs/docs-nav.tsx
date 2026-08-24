@@ -69,7 +69,7 @@ export function DocsNav({ groups }: { groups: NavGroup[] }) {
   const activeId = useActiveAnchor(trackedIds);
 
   const menu = (
-    <div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-2 overflow-auto">
+    <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-auto">
       {groups.map((group) => (
         <div
           key={group.title}
@@ -139,7 +139,7 @@ export function DocsNav({ groups }: { groups: NavGroup[] }) {
 
       <nav
         aria-label="Documentation"
-        className="hidden lg:sticky lg:top-20 lg:block lg:h-fit lg:w-56 lg:shrink-0"
+        className="hidden lg:sticky-rail lg:block lg:w-56 lg:shrink-0"
       >
         <div className="flex h-full w-full flex-col bg-transparent text-sidebar-foreground">
           {menu}

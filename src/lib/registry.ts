@@ -481,7 +481,7 @@ export const presets = [
     title: "pulseGlow",
     exports: ["pulseGlow"],
     summary:
-      "Fades in from transparent and scales up from just under rest while a drop-shadow halo swells, falls away and swells back, settling lit rather than dark. The halo is drawn in currentColor, so it takes the colour the element already has and needs no palette from this engine. The pulse repeats a fixed number of times instead of looping, because the halo is a filter and a reduced-motion preference does not cut filters short. Hovering swells the element past full size on its own press-length transition.",
+      "Fades in and scales up from just under rest while a drop-shadow halo swells and pulses, then swells past full size on hover.",
     usage: usageSnippet({ element: "Section", exportName: "pulseGlow" }),
     targets: targetRows("pulseGlow", pulseGlow, {
       opacity: "fade.from → fade.to",
@@ -502,7 +502,7 @@ export const presets = [
     title: "tiltHover",
     exports: ["tiltHover"],
     summary:
-      "Scales up into rest on entry, then tips a few degrees off square and swells past full size while hovered, and compresses to the press scale on tap. Both interactive states run on their own press-length transition, so the feedback lands under the pointer rather than at entrance speed. The entrance itself is the same scale-up zoomIn plays; the tilt and the press are what this preset adds.",
+      "Scales up into rest on entry, then tips a few degrees and swells past full size on hover, compressing to press scale on tap.",
     usage: usageSnippet({ element: "Section", exportName: "tiltHover" }),
     targets: targetRows("tiltHover", tiltHover, {
       scale: "zoom.in → rest.scale",

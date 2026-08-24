@@ -377,6 +377,15 @@
   padding-block: clamp(4.5rem, 3.25rem + 6.25vw, 7rem);
 }
 
+/* The height must stay bounded: it is what gives an inner overflow-auto rail
+   something to scroll within, instead of the wheel falling through to the page. */
+@utility sticky-rail {
+  --rail-top: 5rem;
+  position: sticky;
+  top: var(--rail-top);
+  height: calc(100dvh - var(--rail-top) - 2rem);
+}
+
 @utility bubble {
   border-radius: var(--radius-md) var(--radius-md) var(--radius-md) 4px;
 }
