@@ -199,7 +199,13 @@ function formatted(name, value) {
   const raw = `${JSON.stringify(value, null, 2)}\n`;
   const run = spawnSync(
     process.execPath,
-    [biome, "format", `--stdin-file-path=${name}`],
+    [
+      biome,
+      "format",
+      "--vcs-enabled=false",
+      "--vcs-use-ignore-file=false",
+      `--stdin-file-path=${name}`,
+    ],
     {
       input: raw,
       encoding: "utf8",
