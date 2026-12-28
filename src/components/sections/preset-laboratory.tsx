@@ -6,7 +6,6 @@ import {
   RiPlayFill,
   RiSparklingLine,
 } from "@remixicon/react";
-import { AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 import { CopyButton } from "@/components/docs/copy-button";
@@ -14,13 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Div,
-  Li,
-  type TargetPreset,
-  Ul,
-  type VariantPreset,
-} from "@/lib/motion";
+import { Div, duration, Li, type TargetPreset, Ul } from "@/lib/motion";
 import { blurIn } from "@/lib/motion/presets/blur-in";
 import { fadeDown } from "@/lib/motion/presets/fade-down";
 import { fadeLeft } from "@/lib/motion/presets/fade-left";
@@ -36,31 +29,7 @@ import { staggerParent } from "@/lib/motion/presets/stagger-parent";
 import { tiltHover } from "@/lib/motion/presets/tilt-hover";
 import { zoomIn } from "@/lib/motion/presets/zoom-in";
 import { zoomOut } from "@/lib/motion/presets/zoom-out";
-import {
-  firstSentence,
-  type PresetEntry,
-  type PresetName,
-  presets,
-} from "@/lib/registry";
 import { cn } from "@/lib/utils";
-
-const presetByName = {
-  blurIn,
-  fadeDown,
-  fadeLeft,
-  fadeRight,
-  fadeUp,
-  pulseGlow,
-  slideDown,
-  slideLeft,
-  slideRight,
-  slideUp,
-  staggerChild,
-  staggerParent,
-  tiltHover,
-  zoomIn,
-  zoomOut,
-} satisfies Record<PresetName, TargetPreset | VariantPreset>;
 
 const LAB_CATEGORIES = [
   { id: "slides", name: "Directional Slides", badge: "Transform Only" },
@@ -72,45 +41,209 @@ const LAB_CATEGORIES = [
 
 type CategoryId = (typeof LAB_CATEGORIES)[number]["id"];
 
-// A preset the engine gains is a type error here until it is filed under a category, so no
-// preset can go missing from a section that claims to show every one of them.
-const CATEGORY_BY_PRESET = {
-  blurIn: "scale-focus",
-  fadeDown: "fades",
-  fadeLeft: "fades",
-  fadeRight: "fades",
-  fadeUp: "fades",
-  pulseGlow: "interactive",
-  slideDown: "slides",
-  slideLeft: "slides",
-  slideRight: "slides",
-  slideUp: "slides",
-  staggerChild: "sequence",
-  staggerParent: "sequence",
-  tiltHover: "interactive",
-  zoomIn: "scale-focus",
-  zoomOut: "scale-focus",
-} satisfies Record<PresetName, CategoryId>;
+type LabTarget = {
+  key: string;
+  source: string;
+  initial: string;
+  inView: string;
+};
+
+type LabPresetEntry = {
+  slug: string;
+  title: string;
+  summary: string;
+  category: CategoryId;
+  durationLabel: string;
+  exports: [string] | [string, string];
+  targets: LabTarget[];
+} & ({ kind: "target"; preset: TargetPreset } | { kind: "stagger" });
+
+const asRecord = (value: unknown) => (value ?? {}) as Record<string, unknown>;
+
+function buildTargets(
+  from: unknown,
+  to: unknown,
+  sources: Record<string, string>,
+): LabTarget[] {
+  const initial = asRecord(from);
+  const target = asRecord(to);
+
+  return Object.keys(initial).map((key) => ({
+    key,
+    source: sources[key] ?? key,
+    initial: String(initial[key] ?? ""),
+    inView: String(target[key] ?? ""),
+  }));
+}
+
+function targetEntry(
+  slug: string,
+  title: string,
+  category: CategoryId,
+  summary: string,
+  preset: TargetPreset,
+  sources: Record<string, string>,
+): LabPresetEntry {
+  const durationSeconds = asRecord(preset.transition).duration;
+  return {
+    slug,
+    title,
+    summary,
+    category,
+    durationLabel:
+      typeof durationSeconds === "number"
+        ? `${durationSeconds}s`
+        : `${duration.base}s`,
+    exports: [title],
+    targets: buildTargets(preset.initial, preset.whileInView, sources),
+    kind: "target",
+    preset,
+  };
+}
+
+const LAB_PRESETS: LabPresetEntry[] = [
+  targetEntry("fade-up", "fadeUp", "fades", "The headline entrance.", fadeUp, {
+    opacity: "fade.from → fade.to",
+    y: "travel.md → rest.y",
+  }),
+  targetEntry(
+    "fade-down",
+    "fadeDown",
+    "fades",
+    "Starts above its resting position and fades in on the way down, which reads well for panels that belong to something overhead.",
+    fadeDown,
+    { opacity: "fade.from → fade.to", y: "-travel.md → rest.y" },
+  ),
+  targetEntry(
+    "fade-left",
+    "fadeLeft",
+    "fades",
+    "Enters from the right and fades leftward into rest, suiting content that should read as arriving from off the right edge.",
+    fadeLeft,
+    { opacity: "fade.from → fade.to", x: "travel.md → rest.x" },
+  ),
+  targetEntry(
+    "fade-right",
+    "fadeRight",
+    "fades",
+    "The mirror of fadeLeft on the x axis: it starts to the left of rest and fades rightward into place.",
+    fadeRight,
+    { opacity: "fade.from → fade.to", x: "-travel.md → rest.x" },
+  ),
+  targetEntry(
+    "slide-up",
+    "slideUp",
+    "slides",
+    "Travels up into its resting position over a short offset, animating the y transform and nothing else.",
+    slideUp,
+    { y: "travel.sm → rest.y" },
+  ),
+  targetEntry(
+    "slide-down",
+    "slideDown",
+    "slides",
+    "Starts above its resting position and settles down into place, animating the y transform and nothing else.",
+    slideDown,
+    { y: "-travel.sm → rest.y" },
+  ),
+  targetEntry(
+    "slide-left",
+    "slideLeft",
+    "slides",
+    "Enters from the right and travels leftward into rest, animating the x transform and nothing else.",
+    slideLeft,
+    { x: "travel.sm → rest.x" },
+  ),
+  targetEntry(
+    "slide-right",
+    "slideRight",
+    "slides",
+    "Enters from the left and travels rightward into rest, animating the x transform and nothing else.",
+    slideRight,
+    { x: "-travel.sm → rest.x" },
+  ),
+  targetEntry(
+    "zoom-in",
+    "zoomIn",
+    "scale-focus",
+    "Scales up from slightly smaller than rest until it settles at full size, animating scale and nothing else.",
+    zoomIn,
+    { scale: "zoom.in → rest.scale" },
+  ),
+  targetEntry(
+    "zoom-out",
+    "zoomOut",
+    "scale-focus",
+    "Eases down from slightly larger than rest to full size, reading as a recede rather than a growth.",
+    zoomOut,
+    { scale: "zoom.out → rest.scale" },
+  ),
+  targetEntry(
+    "blur-in",
+    "blurIn",
+    "scale-focus",
+    "Resolves a blur filter to zero while fading in from transparent, so the content settles into focus instead of travelling from a direction.",
+    blurIn,
+    { opacity: "fade.from → fade.to", filter: "blur.from → blur.to" },
+  ),
+  targetEntry(
+    "pulse-glow",
+    "pulseGlow",
+    "interactive",
+    "Fades in and scales up from just under rest while a drop-shadow halo swells and pulses, then swells past full size on hover.",
+    pulseGlow,
+    {
+      opacity: "fade.from → fade.to",
+      scale: "zoom.in → rest.scale",
+      filter: "glow.from → glow.to",
+    },
+  ),
+  targetEntry(
+    "tilt-hover",
+    "tiltHover",
+    "interactive",
+    "Scales up into rest on entry, then tips a few degrees and swells past full size on hover, compressing to press scale on tap.",
+    tiltHover,
+    { scale: "zoom.in → rest.scale" },
+  ),
+  {
+    slug: "stagger",
+    title: "stagger",
+    summary:
+      "A pair that lands a list one item at a time: staggerParent times the sequence, staggerChild plays each item.",
+    category: "sequence",
+    durationLabel: `${duration.fast}s`,
+    exports: ["staggerParent", "staggerChild"],
+    targets: buildTargets(
+      staggerChild.variants.hidden,
+      staggerChild.variants.visible,
+      { opacity: "fade.from → fade.to", y: "travel.sm → rest.y" },
+    ),
+    kind: "stagger",
+  },
+];
 
 const SEQUENCE_ITEMS = ["First item", "Second item", "Third item"];
 
 function entriesIn(id: CategoryId) {
-  return presets.filter((entry) => {
-    const lead = entry.exports[0];
-    return lead !== undefined && CATEGORY_BY_PRESET[lead] === id;
-  });
+  return LAB_PRESETS.filter((entry) => entry.category === id);
 }
 
-function durationLabel(entry: PresetEntry) {
-  const row = entry.transition.find((item) => item.key === "duration");
-  return row ? `${row.value}s` : null;
-}
-
-function spreadSnippet(entry: PresetEntry) {
+function spreadSnippet(entry: LabPresetEntry) {
   const [lead, follower] = entry.exports;
   return follower
     ? `<Ul {...${lead}}><Li {...${follower}}>Item</Li></Ul>`
     : `<Section {...${lead}}>Your content</Section>`;
+}
+
+// Drive preview animations directly with initial + animate (stripping whileInView and its
+// -20% viewport margin) so Replay and tab switches never stall at opacity: 0 near the fold.
+function toTargetPreviewProps(preset: TargetPreset) {
+  const { whileInView, viewport: _viewport, ...restProps } = preset;
+  return {
+    ...restProps,
+    animate: whileInView,
+  };
 }
 
 export function PresetLaboratory() {
@@ -154,7 +287,7 @@ export function PresetLaboratory() {
                 setReplayKey((key) => key + 1);
               }}
               className={cn(
-                "flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-all",
+                "flex min-h-10 items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-all sm:min-h-9",
                 isSelected
                   ? "border-blaze-2 bg-card text-ink shadow-soft ring-2 ring-blaze-2/30"
                   : "border-line bg-paper-2/60 text-ink-soft hover:bg-card hover:text-ink",
@@ -209,12 +342,12 @@ export function PresetLaboratory() {
                   <span className="font-mono text-sm font-bold text-ink">
                     {entry.title}
                   </span>
-                  <span className="font-mono text-xs font-semibold text-blaze-deep">
-                    {durationLabel(entry)}
+                  <span className="font-mono text-xs font-semibold text-blaze-text">
+                    {entry.durationLabel}
                   </span>
                 </div>
                 <p className="text-xs text-ink-soft line-clamp-2">
-                  {firstSentence(entry.summary)}
+                  {entry.summary}
                 </p>
               </TabsTrigger>
             );
@@ -244,11 +377,10 @@ function SandboxCard({
   replayKey,
   onReplay,
 }: {
-  entry: PresetEntry;
+  entry: LabPresetEntry;
   replayKey: number;
   onReplay: () => void;
 }) {
-  const [lead, follower] = entry.exports.map((name) => presetByName[name]);
   const stageKey = `${entry.slug}-${replayKey}`;
   const snippet = spreadSnippet(entry);
 
@@ -276,7 +408,7 @@ function SandboxCard({
           </Button>
           <Link
             href={`/components/${entry.slug}`}
-            className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-clip-ink hover:underline"
+            className="inline-flex min-h-10 items-center gap-1 font-mono text-xs font-semibold text-clip-ink hover:underline sm:min-h-8"
           >
             Docs <RiArrowRightLine className="size-3.5" />
           </Link>
@@ -284,46 +416,44 @@ function SandboxCard({
       </div>
 
       <div className="relative my-6 flex min-h-56 items-center justify-center overflow-hidden rounded-xl border border-line bg-paper-2/60 p-6">
-        <AnimatePresence mode="wait">
-          {follower ? (
-            <Ul
-              key={stageKey}
-              {...(lead ?? {})}
-              className="flex w-full max-w-sm flex-col gap-2.5"
-            >
-              {SEQUENCE_ITEMS.map((item) => (
-                <Li
-                  key={item}
-                  {...follower}
-                  className="flex items-center gap-3 rounded-xl border border-line bg-card p-3 shadow-soft"
-                >
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-blaze text-blaze-ink shadow-blaze-sm">
-                    <RiSparklingLine className="size-4" />
-                  </span>
-                  <span className="font-mono text-xs font-semibold text-ink">
-                    {item}
-                  </span>
-                </Li>
-              ))}
-            </Ul>
-          ) : (
-            <Div
-              key={stageKey}
-              {...(lead ?? {})}
-              className="flex w-full max-w-sm flex-col items-center gap-3 rounded-xl border border-line bg-card p-6 shadow-soft"
-            >
-              <div className="flex size-10 items-center justify-center rounded-full bg-blaze text-blaze-ink shadow-blaze-sm">
-                <RiSparklingLine className="size-5" />
-              </div>
-              <p className="font-display text-base font-bold text-ink">
-                {entry.title} in Action
-              </p>
-              <p className="text-center text-xs text-ink-soft">
-                {firstSentence(entry.summary)}
-              </p>
-            </Div>
-          )}
-        </AnimatePresence>
+        {entry.kind === "stagger" ? (
+          <Ul
+            key={stageKey}
+            initial="hidden"
+            animate="visible"
+            variants={staggerParent.variants}
+            className="flex w-full max-w-sm flex-col gap-2.5"
+          >
+            {SEQUENCE_ITEMS.map((item) => (
+              <Li
+                key={item}
+                variants={staggerChild.variants}
+                className="flex items-center gap-3 rounded-xl border border-line bg-card p-3 shadow-soft"
+              >
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-blaze text-blaze-ink shadow-blaze-sm">
+                  <RiSparklingLine className="size-4" />
+                </span>
+                <span className="font-mono text-xs font-semibold text-ink">
+                  {item}
+                </span>
+              </Li>
+            ))}
+          </Ul>
+        ) : (
+          <Div
+            key={stageKey}
+            {...toTargetPreviewProps(entry.preset)}
+            className="flex w-full max-w-sm flex-col items-center gap-3 rounded-xl border border-line bg-card p-6 shadow-soft"
+          >
+            <div className="flex size-10 items-center justify-center rounded-full bg-blaze text-blaze-ink shadow-blaze-sm">
+              <RiSparklingLine className="size-5" />
+            </div>
+            <p className="font-display text-base font-bold text-ink">
+              {entry.title} in Action
+            </p>
+            <p className="text-center text-xs text-ink-soft">{entry.summary}</p>
+          </Div>
+        )}
       </div>
 
       <div className="space-y-4">
@@ -344,7 +474,14 @@ function SandboxCard({
         </div>
 
         <div className="flex items-center justify-between rounded-lg border border-line bg-paper-2 p-3 font-mono text-xs text-ink">
-          <code className="no-scrollbar min-w-0 flex-1 overflow-x-auto whitespace-nowrap pr-4">
+          {/* biome-ignore lint/a11y/useSemanticElements: role=region names the scrollable code snippet, WCAG 2.1.1 */}
+          <code
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard-reachable scroll region, WCAG 2.1.1
+            tabIndex={0}
+            role="region"
+            aria-label={`${entry.title} JSX snippet`}
+            className="no-scrollbar min-w-0 flex-1 overflow-x-auto whitespace-nowrap pr-4"
+          >
             {snippet}
           </code>
           <CopyButton

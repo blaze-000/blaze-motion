@@ -3,7 +3,7 @@
   "name": "motion-engine",
   "title": "Motion engine update",
   "description": "Every engine file except the ones you own. Re-run with --overwrite to take new presets without losing your config.",
-  "dependencies": ["motion@^13.1.0"],
+  "dependencies": ["motion@^14.14.0"],
   "files": [
     {
       "path": "src/lib/motion/index.ts",

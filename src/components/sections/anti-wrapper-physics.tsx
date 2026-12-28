@@ -18,6 +18,11 @@ import { duration, ease, travel } from "@/lib/motion";
 export function AntiWrapperPhysics() {
   const [customTravel, setCustomTravel] = useState<number>(travel.md);
   const [customDuration, setCustomDuration] = useState<number>(duration.base);
+  const [committedTravel, setCommittedTravel] = useState<number>(travel.md);
+  const [committedDuration, setCommittedDuration] = useState<number>(
+    duration.base,
+  );
+  const [replayKey, setReplayKey] = useState(0);
 
   return (
     <Card className="flex flex-col justify-between p-6 shadow-card sm:p-8 lg:col-span-5">
@@ -53,10 +58,15 @@ export function AntiWrapperPhysics() {
                 Array.isArray(next) ? (next[0] ?? travel.md) : next,
               )
             }
+            onValueCommitted={(next) => {
+              const value = Array.isArray(next) ? (next[0] ?? travel.md) : next;
+              setCommittedTravel(value);
+              setReplayKey((prev) => prev + 1);
+            }}
           >
             <div className="flex justify-between font-mono text-xs">
               <SliderLabel>travel.md:</SliderLabel>
-              <SliderValue className="font-bold text-blaze-deep">
+              <SliderValue className="font-bold text-blaze-text">
                 {() => `${customTravel}px`}
               </SliderValue>
             </div>
@@ -78,6 +88,13 @@ export function AntiWrapperPhysics() {
                 Array.isArray(next) ? (next[0] ?? duration.base) : next,
               )
             }
+            onValueCommitted={(next) => {
+              const value = Array.isArray(next)
+                ? (next[0] ?? duration.base)
+                : next;
+              setCommittedDuration(value);
+              setReplayKey((prev) => prev + 1);
+            }}
           >
             <div className="flex justify-between font-mono text-xs">
               <SliderLabel>duration.base:</SliderLabel>
@@ -98,10 +115,10 @@ export function AntiWrapperPhysics() {
 
           <div className="flex h-20 items-center justify-center overflow-hidden rounded-lg border border-line bg-card">
             <m.div
-              key={`${customTravel}-${customDuration}`}
-              initial={{ y: customTravel, opacity: 0 }}
+              key={replayKey}
+              initial={{ y: committedTravel, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: customDuration, ease }}
+              transition={{ duration: committedDuration, ease }}
               className="flex items-center gap-2 rounded-md bg-blaze px-4 py-2 text-xs font-bold text-blaze-ink shadow-blaze-sm"
             >
               <span>

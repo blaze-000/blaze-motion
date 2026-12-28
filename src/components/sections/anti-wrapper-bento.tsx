@@ -7,7 +7,7 @@ import { AntiWrapperComparison } from "@/components/sections/anti-wrapper-compar
 import { AntiWrapperPhysics } from "@/components/sections/anti-wrapper-physics";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Div, ELEMENT_COUNT } from "@/lib/motion";
+import { ELEMENT_COUNT } from "@/lib/motion";
 
 const PRIMITIVES_LIST = [
   "Div",
@@ -89,7 +89,7 @@ export function AntiWrapperBento() {
               </div>
 
               <div className="flex items-start gap-3 rounded-lg border border-line bg-card p-3 shadow-soft">
-                <span className="rounded bg-blaze-tint px-2 py-0.5 font-bold text-blaze-deep">
+                <span className="rounded bg-blaze-tint px-2 py-0.5 font-bold text-blaze-text">
                   fade* / stagger
                 </span>
                 <div className="text-ink">
@@ -111,7 +111,7 @@ export function AntiWrapperBento() {
           <div>
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-blaze-deep text-sm text-blaze-ink">
+                <span className="flex size-8 items-center justify-center rounded-lg bg-blaze text-sm text-blaze-ink">
                   <RiLayoutGridLine className="size-4" />
                 </span>
                 <div>
@@ -137,16 +137,14 @@ export function AntiWrapperBento() {
 
             <div className="mt-6 flex flex-wrap gap-2">
               {PRIMITIVES_LIST.map((tag) => (
-                <Div
+                <div
                   key={tag}
-                  whileHover={{ scale: 1.08, y: -2 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="flex cursor-pointer items-center gap-1 rounded-lg border border-line bg-card px-3 py-1.5 font-mono text-xs font-semibold text-ink shadow-soft transition-colors hover:border-blaze-2/80 hover:bg-blaze-tint"
+                  className="flex items-center gap-1 rounded-lg border border-line bg-card px-3 py-1.5 font-mono text-xs font-semibold text-ink shadow-soft transition-[transform,border-color,background-color] duration-150 hover:-translate-y-0.5 hover:scale-[1.08] hover:border-blaze-2/80 hover:bg-blaze-tint active:scale-95"
                 >
                   <span className="text-blaze-2">&lt;</span>
                   <span>{tag}</span>
                   <span className="text-blaze-2">&gt;</span>
-                </Div>
+                </div>
               ))}
               <span className="inline-flex items-center px-2 py-1 font-mono text-xs text-ink-soft">
                 Showing {PRIMITIVES_LIST.length} of {ELEMENT_COUNT} elements

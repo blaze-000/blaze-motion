@@ -1,4 +1,4 @@
-import { RiArrowRightLine } from "@remixicon/react";
+import { RiArrowRightLine, RiEqualizerLine } from "@remixicon/react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CodeBlock } from "@/components/docs/code-block";
@@ -12,21 +12,84 @@ import {
   providerSnippet,
 } from "@/components/docs/snippets";
 import { Step, Steps } from "@/components/docs/steps";
+import { JsonLd } from "@/components/seo/json-ld";
 import { installCommand, presets } from "@/lib/registry";
-import { pageMetadata } from "@/lib/seo";
+import { canonical, pageMetadata, SITE_NAME } from "@/lib/seo";
+
+const COMPONENTS_DESCRIPTION =
+  "Entrance presets you spread onto your own elements — setup, customisation and the preset catalog.";
 
 export const metadata: Metadata = pageMetadata({
   title: "Motion presets",
-  description:
-    "Entrance presets you spread onto your own elements — setup, customisation and the preset catalog.",
+  description: COMPONENTS_DESCRIPTION,
   path: "/components",
+  imagePath: "/components/opengraph-image",
+  imageAlt: `Motion presets — ${SITE_NAME}`,
 });
+
+const componentsUrl = canonical("/components");
+
+const collectionPageJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: "Motion presets",
+  description: COMPONENTS_DESCRIPTION,
+  url: componentsUrl,
+};
+
+const itemListJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: "blaze-motion preset catalog",
+  numberOfItems: presets.length,
+  itemListElement: presets.map((preset, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: preset.title,
+    url: canonical(`/components/${preset.slug}`),
+  })),
+};
+
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "Home",
+      item: canonical("/"),
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: "Components",
+      item: componentsUrl,
+    },
+  ],
+};
 
 export default async function ComponentsPage() {
   const configSnippet = await getConfigSnippet();
   return (
     <div className="flex flex-col gap-16">
+      <JsonLd data={collectionPageJsonLd} />
+      <JsonLd data={itemListJsonLd} />
+      <JsonLd data={breadcrumbJsonLd} />
+
       <header id="overview" className="scroll-mt-24">
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-4 flex items-center gap-2 text-xs font-medium text-ink-soft"
+        >
+          <Link href="/" className="transition-colors hover:text-ink">
+            Home
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page" className="text-ink">
+            Components
+          </span>
+        </nav>
         <h1 className="text-h1 text-balance">Motion presets</h1>
         <p className="mt-6 max-w-2xl text-lead text-pretty text-ink-soft">
           Spread onto your own elements.
@@ -82,7 +145,15 @@ export default async function ComponentsPage() {
           <h3 className="text-lg font-medium">Globally — config.ts</h3>
           <p className="max-w-2xl text-body text-ink-soft">
             Every tunable number lives here. No literal value appears anywhere
-            else; every preset derives from this file.
+            else; every preset derives from this file.{" "}
+            <Link
+              href="/config-generator"
+              className="inline-flex items-center gap-1 font-semibold text-clip-ink underline-offset-4 hover:underline"
+            >
+              <RiEqualizerLine aria-hidden="true" className="size-3.5" />
+              Tune these tokens visually in Config Studio
+            </Link>
+            .
           </p>
           <CodeBlock code={configSnippet} lang="ts" label="config.ts file" />
         </div>
@@ -133,7 +204,7 @@ export default async function ComponentsPage() {
               <span className="flex items-center gap-2 font-mono text-base font-semibold text-ink">
                 {preset.title}
                 <RiArrowRightLine
-                  aria-hidden
+                  aria-hidden="true"
                   className="size-4 text-ink-soft transition-transform group-hover:translate-x-0.5"
                 />
               </span>

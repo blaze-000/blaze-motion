@@ -24,7 +24,7 @@ export function HeroSection() {
       <div className="container gutter-x">
         <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
           <div className="min-w-0 lg:col-span-7">
-            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-line bg-card/80 px-3.5 py-1.5 shadow-soft backdrop-blur-md">
+            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-line bg-card/80 px-3.5 py-1.5 shadow-soft">
               <span className="flex size-5 items-center justify-center rounded-full bg-blaze text-xs font-bold text-blaze-ink shadow-blaze-sm">
                 <RiFireFill className="size-3" />
               </span>

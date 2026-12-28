@@ -1,5 +1,5 @@
 import { CopyButton } from "@/components/docs/copy-button";
-import { installCommand } from "@/lib/registry";
+import { installCommand } from "@/lib/install-command";
 import { cn } from "@/lib/utils";
 
 export function InstallCommand({ className }: { className?: string }) {

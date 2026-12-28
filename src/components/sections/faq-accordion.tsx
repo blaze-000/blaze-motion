@@ -13,7 +13,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 
-const FAQS = [
+export const FAQS = [
   {
     question:
       "Why spread presets instead of using wrapper components like <Animate>?",

@@ -12,13 +12,14 @@ export function MarqueePause({ children }: { children: ReactNode }) {
       <Button
         variant="clip"
         size="icon-lg"
+        aria-pressed={paused}
         aria-label={
           paused
             ? "Play the scrolling preset banner"
             : "Pause the scrolling preset banner"
         }
         onClick={() => setPaused((current) => !current)}
-        className="absolute top-1/2 right-3 z-20 -translate-y-1/2 motion-reduce:hidden sm:right-6"
+        className="absolute top-1/2 right-3 z-20 -translate-y-1/2 border border-line bg-paper/95 shadow-sm motion-reduce:hidden sm:right-6"
       >
         {paused ? <RiPlayFill /> : <RiPauseFill />}
       </Button>

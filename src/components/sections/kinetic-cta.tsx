@@ -6,12 +6,11 @@ import {
 import { MotionMascot } from "@/components/brand/motion-mascot";
 import { CopyButton } from "@/components/docs/copy-button";
 import { Button } from "@/components/ui/button";
+import { installCommand } from "@/lib/install-command";
 import { ELEMENT_COUNT } from "@/lib/motion";
-import { installCommandFor, presets } from "@/lib/registry";
+import { presets } from "@/lib/registry";
 
 export function KineticCta() {
-  const command = installCommandFor("pnpm");
-
   return (
     <section className="container gutter-x section-y-loose">
       <div className="relative overflow-hidden rounded-3xl border border-line bg-card p-8 shadow-float sm:p-12 lg:p-16">
@@ -44,11 +43,18 @@ export function KineticCta() {
             </p>
 
             <div className="mt-8 flex w-full max-w-2xl items-center justify-between gap-3 rounded-xl border border-line bg-paper-2 p-3 font-mono text-xs text-ink shadow-soft sm:text-sm">
-              <span className="no-scrollbar min-w-0 flex-1 overflow-x-auto whitespace-nowrap pr-2">
-                {command}
+              {/* biome-ignore lint/a11y/useSemanticElements: role=region names the scrollable install command, WCAG 2.1.1 */}
+              <span
+                // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard-reachable scroll region, WCAG 2.1.1
+                tabIndex={0}
+                role="region"
+                aria-label="Install command"
+                className="no-scrollbar min-w-0 flex-1 overflow-x-auto whitespace-nowrap pr-2"
+              >
+                {installCommand}
               </span>
               <CopyButton
-                value={command}
+                value={installCommand}
                 label="Copy the complete engine install command"
                 className="size-11 shrink-0 md:size-8"
               />

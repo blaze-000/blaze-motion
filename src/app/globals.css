@@ -19,6 +19,8 @@
   /* The blaze ramp is the one set that does not re-point in dark, so the ink
      riding on a blaze fill is pinned to ink's light stop, not var(--color-ink). */
   --color-blaze-ink: #2e2823;
+  /* Accessible foreground for blaze-toned text on paper / paper-2 / card. */
+  --color-blaze-text: #b53d04;
 
   --color-clip: #3e86c9;
   --color-clip-soft: #e2eefa;
@@ -275,6 +277,7 @@
   --color-ink: #f6ede0;
   --color-ink-soft: #b6a892;
   --color-line: #3a332b;
+  --color-blaze-text: #ff9a52;
 
   --color-clip: #5e9fdb;
   --color-clip-soft: #1e2a3a;
@@ -451,4 +454,11 @@
 }
 @utility shadow-clip-sm {
   box-shadow: 0 5px 12px -4px rgba(var(--clip-rgb), 0.7);
+}
+
+@layer utilities {
+  .animate-marquee,
+  .animate-marquee-reverse {
+    will-change: transform;
+  }
 }

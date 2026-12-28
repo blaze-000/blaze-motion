@@ -4,6 +4,27 @@ export const SITE_NAME = "blaze-motion";
 
 export const SOURCE_URL: string | null = null;
 
+export const DEFAULT_DESCRIPTION =
+  "Motion presets as plain objects you spread onto the elements you already wrote. Every value lives in one config file you own, installed into your own repo with one command.";
+
+export const DEFAULT_KEYWORDS = [
+  "blaze-motion",
+  "React animation",
+  "motion presets",
+  "shadcn registry",
+  "Next.js animation",
+  "React 19",
+  "Tailwind CSS",
+  "prefers-reduced-motion",
+];
+
+export const SITE_AUTHOR = {
+  name: "Asmit Kumar Sah",
+  url: "https://asmitsah.com.np",
+} as const;
+
+export const LAST_UPDATED = new Date("2026-12-28");
+
 function resolveSiteUrl(): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (configured) return new URL(configured).origin;
@@ -28,23 +49,47 @@ export const OG_IMAGE = {
 } as const;
 
 type PageMetadataInput = {
-  title: string;
+  title: Metadata["title"];
+  ogTitle?: string;
   description?: string;
   path: string;
+  keywords?: string[];
+  ogType?: "website" | "article";
+  imagePath?: string;
+  imageAlt?: string;
 };
+
+function resolveSocialTitle(
+  title: Metadata["title"],
+  ogTitle?: string,
+): string {
+  if (ogTitle) return ogTitle;
+  if (typeof title === "string") return title;
+  if (title && typeof title === "object") {
+    if ("absolute" in title && title.absolute) return title.absolute;
+    if ("default" in title && title.default) return title.default;
+  }
+  return SITE_NAME;
+}
 
 export function pageMetadata({
   title,
-  description,
+  ogTitle,
+  description = DEFAULT_DESCRIPTION,
   path,
+  keywords,
+  ogType = "website",
+  imagePath = OG_IMAGE.path,
+  imageAlt = OG_IMAGE.alt,
 }: PageMetadataInput): Metadata {
   const url = canonical(path);
+  const socialTitle = resolveSocialTitle(title, ogTitle);
   const images = [
     {
-      url: canonical(OG_IMAGE.path),
+      url: canonical(imagePath),
       width: OG_IMAGE.width,
       height: OG_IMAGE.height,
-      alt: OG_IMAGE.alt,
+      alt: imageAlt,
     },
   ];
 
@@ -52,20 +97,22 @@ export function pageMetadata({
   // opengraph-image file does NOT reach child routes — so every route stamps the full object.
   return {
     title,
-    ...(description ? { description } : {}),
+    description,
+    ...(keywords ? { keywords } : {}),
     alternates: { canonical: url },
     openGraph: {
-      type: "website",
+      type: ogType,
+      locale: "en_US",
       siteName: SITE_NAME,
-      title,
-      ...(description ? { description } : {}),
+      title: socialTitle,
+      description,
       url,
       images,
     },
     twitter: {
       card: "summary_large_image",
-      title,
-      ...(description ? { description } : {}),
+      title: socialTitle,
+      description,
       images,
     },
   };
