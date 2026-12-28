@@ -5,6 +5,7 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import {
   RiCheckLine,
   RiCodeSSlashLine,
+  RiDownloadLine,
   RiEqualizerLine,
   RiErrorWarningLine,
   RiFileCopyLine,
@@ -13,7 +14,7 @@ import {
   RiSparklingFill,
 } from "@remixicon/react";
 import { m } from "motion/react";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useId, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -37,12 +38,6 @@ import {
   zoom,
 } from "@/lib/motion";
 import * as engineConfig from "@/lib/motion/config";
-import { blurIn } from "@/lib/motion/presets/blur-in";
-import { fadeUp } from "@/lib/motion/presets/fade-up";
-import { slideUp } from "@/lib/motion/presets/slide-up";
-import { staggerChild } from "@/lib/motion/presets/stagger-child";
-import { staggerParent } from "@/lib/motion/presets/stagger-parent";
-import { zoomIn } from "@/lib/motion/presets/zoom-in";
 import { cn } from "@/lib/utils";
 
 type CubicBezier = [number, number, number, number];
@@ -167,23 +162,29 @@ function PhysicsSlider({
   label,
   readout,
   readoutClassName,
+  unit,
   value,
   min,
   max,
   step,
   tone = "blaze",
   onValueChange,
+  onValueCommitted,
 }: {
   label: string;
   readout: string;
   readoutClassName?: string;
+  unit?: string;
   value: number;
   min: number;
   max: number;
   step?: number;
   tone?: "blaze" | "clip";
   onValueChange: (value: number) => void;
+  onValueCommitted?: (value: number) => void;
 }) {
+  const valueText = unit ? `${Number(value.toFixed(2))} ${unit}` : readout;
+
   return (
     <Slider
       value={value}
@@ -192,6 +193,9 @@ function PhysicsSlider({
       step={step}
       onValueChange={(next) =>
         onValueChange(Array.isArray(next) ? (next[0] ?? value) : next)
+      }
+      onValueCommitted={(next) =>
+        onValueCommitted?.(Array.isArray(next) ? (next[0] ?? value) : next)
       }
     >
       <div className="flex justify-between font-mono text-xs">
@@ -203,7 +207,10 @@ function PhysicsSlider({
       <SliderControl>
         <SliderTrack>
           <SliderIndicator className={cn(tone === "clip" && "bg-clip")} />
-          <SliderThumb className={cn(tone === "clip" && "border-clip")} />
+          <SliderThumb
+            aria-valuetext={valueText}
+            className={cn(tone === "clip" && "border-clip")}
+          />
         </SliderTrack>
       </SliderControl>
     </Slider>
@@ -223,6 +230,19 @@ export function ConfigStudio() {
   const [curve, setCurve] = useState<CubicBezier>(DEFAULT_CONFIG.curve);
   const [replayKey, setReplayKey] = useState(0);
   const [copyState, setCopyState] = useState<CopyState>("idle");
+
+  const isDirty =
+    durationFast !== DEFAULT_CONFIG.durationFast ||
+    durationBase !== DEFAULT_CONFIG.durationBase ||
+    travelSm !== DEFAULT_CONFIG.travelSm ||
+    travelMd !== DEFAULT_CONFIG.travelMd ||
+    stagger !== DEFAULT_CONFIG.stagger ||
+    zoomInScale !== DEFAULT_CONFIG.zoomInScale ||
+    zoomOutScale !== DEFAULT_CONFIG.zoomOutScale ||
+    blurFrom !== DEFAULT_CONFIG.blurFrom ||
+    curve.some((value, index) => value !== DEFAULT_CONFIG.curve[index]);
+
+  const commitReplay = () => setReplayKey((k) => k + 1);
 
   const resetDefaults = () => {
     setDurationFast(DEFAULT_CONFIG.durationFast);
@@ -265,6 +285,8 @@ export function ConfigStudio() {
     curve,
   ]);
 
+  const deferredGeneratedCode = useDeferredValue(generatedCode);
+
   useEffect(() => {
     if (copyState === "idle") return;
     const timer = setTimeout(() => setCopyState("idle"), 2000);
@@ -279,6 +301,20 @@ export function ConfigStudio() {
     } catch {
       setCopyState("failed");
     }
+  }
+
+  function handleDownload() {
+    const blob = new Blob([generatedCode], {
+      type: "text/typescript;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "config.ts";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   const curvePath = useMemo(() => {
@@ -312,12 +348,13 @@ export function ConfigStudio() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Button
             variant="outline"
             size="sm"
+            disabled={!isDirty}
             onClick={resetDefaults}
-            className="gap-1.5 text-xs"
+            className="min-h-10 gap-1.5 text-xs sm:min-h-9"
           >
             <RiRefreshLine className="size-3.5" />
             Reset Defaults
@@ -325,7 +362,7 @@ export function ConfigStudio() {
           <Button
             size="sm"
             onClick={() => setReplayKey((k) => k + 1)}
-            className="gap-1.5 shadow-blaze-sm"
+            className="min-h-10 gap-1.5 shadow-blaze-sm sm:min-h-9"
           >
             <RiPlayFill className="size-3.5 text-blaze-ink" />
             Test Live Physics
@@ -336,14 +373,14 @@ export function ConfigStudio() {
       <div className="grid gap-8 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-5">
           <Card className="p-6 shadow-card">
-            <div className="flex items-center justify-between">
-              <h3
+            <div className="flex items-center justify-between gap-2">
+              <h2
                 id={easingHeadingId}
                 className="font-display text-sm font-bold text-ink"
               >
                 1. Easing Curve (cubic-bezier)
-              </h3>
-              <span className="font-mono text-xs font-semibold text-blaze-deep">
+              </h2>
+              <span className="font-mono text-xs font-semibold text-blaze-text">
                 [{curve.join(", ")}]
               </span>
             </div>
@@ -423,141 +460,133 @@ export function ConfigStudio() {
           </Card>
 
           <Card className="space-y-5 p-6 shadow-card">
-            <h3 className="font-display text-sm font-bold text-ink">
+            <h2 className="font-display text-sm font-bold text-ink">
               2. Duration & Travel Distance
-            </h3>
+            </h2>
 
             <PhysicsSlider
               label="duration.base:"
               readout={`${durationBase.toFixed(2)}s`}
-              readoutClassName="text-blaze-deep"
+              readoutClassName="text-blaze-text"
+              unit="seconds"
               value={durationBase}
               min={0.2}
               max={1.5}
               step={0.05}
-              onValueChange={(next) => {
-                setDurationBase(next);
-                setReplayKey((k) => k + 1);
-              }}
+              onValueChange={setDurationBase}
+              onValueCommitted={commitReplay}
             />
 
             <PhysicsSlider
               label="duration.fast:"
               readout={`${durationFast.toFixed(2)}s`}
               readoutClassName="text-clip-ink"
+              unit="seconds"
               tone="clip"
               value={durationFast}
               min={0.1}
               max={0.8}
               step={0.05}
-              onValueChange={(next) => {
-                setDurationFast(next);
-                setReplayKey((k) => k + 1);
-              }}
+              onValueChange={setDurationFast}
+              onValueCommitted={commitReplay}
             />
 
             <PhysicsSlider
               label="travel.md (Fades):"
               readout={`${travelMd}px`}
               readoutClassName="text-ink"
+              unit="px"
               value={travelMd}
               min={10}
               max={80}
-              onValueChange={(next) => {
-                setTravelMd(next);
-                setReplayKey((k) => k + 1);
-              }}
+              onValueChange={setTravelMd}
+              onValueCommitted={commitReplay}
             />
 
             <PhysicsSlider
               label="travel.sm (Slides):"
               readout={`${travelSm}px`}
               readoutClassName="text-ink"
+              unit="px"
               value={travelSm}
               min={4}
               max={40}
-              onValueChange={(next) => {
-                setTravelSm(next);
-                setReplayKey((k) => k + 1);
-              }}
+              onValueChange={setTravelSm}
+              onValueCommitted={commitReplay}
             />
 
             <PhysicsSlider
               label="staggerStep (List delay):"
               readout={`${stagger.toFixed(2)}s`}
               readoutClassName="text-ink"
+              unit="seconds"
               value={stagger}
               min={0.02}
               max={0.2}
               step={0.01}
-              onValueChange={(next) => {
-                setStagger(next);
-                setReplayKey((k) => k + 1);
-              }}
+              onValueChange={setStagger}
+              onValueCommitted={commitReplay}
             />
           </Card>
 
           <Card className="space-y-5 p-6 shadow-card">
-            <h3 className="font-display text-sm font-bold text-ink">
+            <h2 className="font-display text-sm font-bold text-ink">
               3. Zoom & Blur Factors
-            </h3>
+            </h2>
 
             <PhysicsSlider
               label="zoom.in:"
               readout={`${zoomInScale.toFixed(2)}x`}
               readoutClassName="text-ink"
+              unit="scale"
               value={zoomInScale}
               min={0.75}
               max={0.98}
               step={0.01}
-              onValueChange={(next) => {
-                setZoomInScale(next);
-                setReplayKey((k) => k + 1);
-              }}
+              onValueChange={setZoomInScale}
+              onValueCommitted={commitReplay}
             />
 
             <PhysicsSlider
               label="zoom.out:"
               readout={`${zoomOutScale.toFixed(2)}x`}
               readoutClassName="text-ink"
+              unit="scale"
               value={zoomOutScale}
               min={1.02}
               max={1.25}
               step={0.01}
-              onValueChange={(next) => {
-                setZoomOutScale(next);
-                setReplayKey((k) => k + 1);
-              }}
+              onValueChange={setZoomOutScale}
+              onValueCommitted={commitReplay}
             />
 
             <PhysicsSlider
               label="blur.from:"
               readout={`${blurFrom}px`}
               readoutClassName="text-ink"
+              unit="px"
               value={blurFrom}
               min={4}
               max={24}
-              onValueChange={(next) => {
-                setBlurFrom(next);
-                setReplayKey((k) => k + 1);
-              }}
+              onValueChange={setBlurFrom}
+              onValueCommitted={commitReplay}
             />
           </Card>
         </div>
 
-        <div className="space-y-6 lg:col-span-7">
+        <div className="space-y-6 lg:sticky lg:top-20 lg:col-span-7 lg:self-start">
           <Card className="p-6 shadow-card sm:p-8">
-            <div className="flex items-center justify-between border-b border-line pb-4">
+            <div className="flex items-center justify-between gap-2 border-b border-line pb-4">
               <div className="flex items-center gap-2">
-                <span className="size-2 rounded-full bg-green animate-pulse" />
-                <h3 className="font-display text-base font-bold text-ink">
+                <span className="size-2 animate-pulse rounded-full bg-green" />
+                <h2 className="font-display text-base font-bold text-ink">
                   Live Physics Sandbox
-                </h3>
+                </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setReplayKey((k) => k + 1)}
-                className="inline-flex items-center gap-1.5 rounded-md border border-line bg-paper-2 px-2.5 py-1 font-mono text-xs text-ink hover:bg-card"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-line bg-paper-2 px-3 py-1 font-mono text-xs text-ink hover:bg-card sm:min-h-9"
               >
                 <RiRefreshLine className="size-3.5 text-blaze-2" />
                 Re-trigger
@@ -571,8 +600,8 @@ export function ConfigStudio() {
                 </span>
                 <m.div
                   key={`slide-${replayKey}`}
-                  {...slideUp}
                   initial={{ y: travelSm }}
+                  animate={{ y: rest.y }}
                   transition={{ duration: durationBase, ease: curve }}
                   className="flex items-center gap-2 rounded-lg bg-card p-3 shadow-soft"
                 >
@@ -594,14 +623,14 @@ export function ConfigStudio() {
                 </span>
                 <m.div
                   key={`fade-${replayKey}`}
-                  {...fadeUp}
                   initial={{ opacity: fade.from, y: travelMd }}
+                  animate={{ opacity: fade.to, y: rest.y }}
                   transition={{ duration: durationBase, ease: curve }}
                   className="flex items-center gap-2 rounded-lg bg-card p-3 shadow-soft"
                 >
                   <span
                     aria-hidden
-                    className="flex size-7 items-center justify-center rounded bg-blaze-deep text-xs text-blaze-ink"
+                    className="flex size-7 items-center justify-center rounded bg-blaze text-xs text-blaze-ink"
                   >
                     🔥
                   </span>
@@ -617,8 +646,8 @@ export function ConfigStudio() {
                 </span>
                 <m.div
                   key={`zoom-${replayKey}`}
-                  {...zoomIn}
                   initial={{ scale: zoomInScale }}
+                  animate={{ scale: rest.scale }}
                   transition={{ duration: durationBase, ease: curve }}
                   className="flex items-center gap-2 rounded-lg bg-card p-3 shadow-soft"
                 >
@@ -640,10 +669,13 @@ export function ConfigStudio() {
                 </span>
                 <m.div
                   key={`blur-${replayKey}`}
-                  {...blurIn}
                   initial={{
                     opacity: fade.from,
                     filter: `blur(${blurFrom}px)`,
+                  }}
+                  animate={{
+                    opacity: fade.to,
+                    filter: `blur(${blur.to}px)`,
                   }}
                   transition={{ duration: durationBase, ease: curve }}
                   className="flex items-center gap-2 rounded-lg bg-card p-3 shadow-soft"
@@ -667,9 +699,10 @@ export function ConfigStudio() {
               </p>
               <m.div
                 key={`stagger-${replayKey}`}
-                {...staggerParent}
+                initial="hidden"
+                animate="visible"
                 variants={{
-                  ...staggerParent.variants,
+                  hidden: {},
                   visible: { transition: { staggerChildren: stagger } },
                 }}
                 className="flex flex-wrap gap-2"
@@ -677,9 +710,7 @@ export function ConfigStudio() {
                 {[1, 2, 3, 4, 5].map((item) => (
                   <m.div
                     key={item}
-                    {...staggerChild}
                     variants={{
-                      ...staggerChild.variants,
                       hidden: { opacity: fade.from, y: travelSm },
                       visible: {
                         opacity: fade.to,
@@ -697,46 +728,68 @@ export function ConfigStudio() {
           </Card>
 
           <Card className="overflow-hidden p-6 shadow-card sm:p-8">
-            <div className="flex items-center justify-between border-b border-line pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
               <div className="flex items-center gap-2">
                 <RiCodeSSlashLine className="size-4 text-blaze-2" />
                 <span className="font-mono text-sm font-bold text-ink">
                   lib/motion/config.ts
                 </span>
               </div>
-              <Button
-                size="sm"
-                onClick={handleCopy}
-                className="h-8 gap-1.5 px-3 text-xs shadow-blaze-sm"
-              >
-                {copyState === "idle" && (
-                  <>
-                    <RiFileCopyLine className="size-3.5 text-blaze-ink" />
-                    Copy config.ts
-                  </>
-                )}
-                {copyState === "copied" && (
-                  <>
-                    <RiCheckLine className="size-3.5 text-blaze-ink" />
-                    Copied to Clipboard!
-                  </>
-                )}
-                {copyState === "failed" && (
-                  <>
-                    <RiErrorWarningLine className="size-3.5 text-blaze-ink" />
-                    Copy failed — select and copy manually
-                  </>
-                )}
-                <span aria-live="polite" className="sr-only">
-                  {copyState === "copied" ? "Copied to clipboard" : ""}
-                </span>
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleDownload}
+                  className="min-h-10 gap-1.5 px-3 text-xs sm:min-h-9"
+                >
+                  <RiDownloadLine className="size-3.5" />
+                  Download config.ts
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={handleCopy}
+                  className="min-h-10 gap-1.5 px-3 text-xs shadow-blaze-sm sm:min-h-9"
+                >
+                  {copyState === "idle" && (
+                    <>
+                      <RiFileCopyLine className="size-3.5 text-blaze-ink" />
+                      Copy config.ts
+                    </>
+                  )}
+                  {copyState === "copied" && (
+                    <>
+                      <RiCheckLine className="size-3.5 text-blaze-ink" />
+                      Copied to Clipboard!
+                    </>
+                  )}
+                  {copyState === "failed" && (
+                    <>
+                      <RiErrorWarningLine className="size-3.5 text-blaze-ink" />
+                      Copy failed — select and copy manually
+                    </>
+                  )}
+                </Button>
+              </div>
+              <span aria-live="polite" className="sr-only">
+                {copyState === "copied"
+                  ? "Copied config.ts to clipboard"
+                  : copyState === "failed"
+                    ? "Could not copy to clipboard"
+                    : ""}
+              </span>
             </div>
 
             <div className="relative mt-4 overflow-hidden rounded-xl border border-line bg-paper-2 p-4 font-mono text-xs text-ink shadow-inner">
-              <pre className="max-h-95 overflow-y-auto pr-4 leading-relaxed">
-                <code>{generatedCode}</code>
-              </pre>
+              <section
+                aria-label="Generated config.ts"
+                // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable overflow-auto region must be keyboard-focusable (WCAG 2.1.1)
+                tabIndex={0}
+                className="max-h-95 overflow-x-auto overflow-y-auto pr-4 leading-relaxed"
+              >
+                <pre>
+                  <code>{deferredGeneratedCode}</code>
+                </pre>
+              </section>
             </div>
 
             <div className="mt-4 flex items-center justify-between text-xs text-ink-soft">

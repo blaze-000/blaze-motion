@@ -33,7 +33,7 @@ export function AntiWrapperComparison() {
               aria-pressed={activeMode === "spread"}
               aria-controls={panelId}
               className={cn(
-                "rounded-md px-3 py-1.5 transition-all",
+                "min-h-10 rounded-md px-3 py-1.5 transition-all sm:min-h-9",
                 activeMode === "spread"
                   ? "bg-card text-ink shadow-sm"
                   : "text-ink-soft hover:text-ink",
@@ -47,7 +47,7 @@ export function AntiWrapperComparison() {
               aria-pressed={activeMode === "wrapper"}
               aria-controls={panelId}
               className={cn(
-                "rounded-md px-3 py-1.5 transition-all",
+                "min-h-10 rounded-md px-3 py-1.5 transition-all sm:min-h-9",
                 activeMode === "wrapper"
                   ? "bg-card text-ink shadow-sm"
                   : "text-ink-soft hover:text-ink",
@@ -78,18 +78,18 @@ export function AntiWrapperComparison() {
                   </span>
                 </div>
                 <div className="overflow-x-auto rounded-lg border border-line/60 bg-card p-4 text-ink shadow-sm">
-                  <span className="font-bold text-blaze-deep">&lt;H2</span>{" "}
-                  <span className="font-bold text-clip">
+                  <span className="font-bold text-blaze-text">&lt;H2</span>{" "}
+                  <span className="font-bold text-clip-ink">
                     &#123;...fadeUp&#125;
                   </span>{" "}
                   <span className="text-ink-soft">
                     className=&quot;text-h2 font-bold&quot;
                   </span>
-                  <span className="font-bold text-blaze-deep">&gt;</span>
+                  <span className="font-bold text-blaze-text">&gt;</span>
                   <br />
                   <span className="pl-4 text-ink">Modern React Title</span>
                   <br />
-                  <span className="font-bold text-blaze-deep">&lt;/H2&gt;</span>
+                  <span className="font-bold text-blaze-text">&lt;/H2&gt;</span>
                 </div>
               </m.div>
             ) : (

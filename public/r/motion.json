@@ -3,7 +3,7 @@
   "name": "motion",
   "title": "Motion engine",
   "description": "A motion.dev provider, the whole preset catalogue and the 97 HTML motion elements. Requires React 19. Every tunable number lives in one file you own.",
-  "dependencies": ["motion@^13.1.0"],
+  "dependencies": ["motion@^14.14.0"],
   "files": [
     {
       "path": "src/lib/motion/index.ts",

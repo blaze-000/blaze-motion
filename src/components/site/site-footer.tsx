@@ -8,18 +8,24 @@ export function SiteFooter() {
         <div className="flex flex-col gap-1">
           <Link
             href="/"
-            className="inline-flex w-fit min-h-11 items-center font-display text-base font-bold text-ink md:min-h-0"
+            className="inline-flex min-h-11 w-fit items-center font-display text-base font-bold text-ink md:min-h-9"
           >
-            blaze-<span className="text-blaze">motion</span>
+            blaze-<span className="text-blaze-text">motion</span>
           </Link>
           <p>A preset-driven motion engine for React.</p>
         </div>
-        <div className="flex items-center gap-6">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <Link
             href="/components"
-            className="inline-flex min-h-11 items-center transition-colors hover:text-ink md:min-h-0"
+            className="inline-flex min-h-11 items-center transition-colors hover:text-ink md:min-h-9"
           >
             Components
+          </Link>
+          <Link
+            href="/config-generator"
+            className="inline-flex min-h-11 items-center transition-colors hover:text-ink md:min-h-9"
+          >
+            Config Studio
           </Link>
           <span>© {SITE_NAME}</span>
         </div>

@@ -3,7 +3,7 @@
   "name": "zoom-out",
   "title": "zoomOut preset",
   "description": "The zoomOut entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
-  "registryDependencies": ["https://motion.asmitsah.dev/r/motion-base.json"],
+  "registryDependencies": ["https://motion.asmitsah.com.np/r/motion-base.json"],
   "files": [
     {
       "path": "src/lib/motion/presets/zoom-out.ts",

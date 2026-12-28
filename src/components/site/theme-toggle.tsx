@@ -11,7 +11,7 @@ export function ThemeToggle() {
     <Button
       variant="ghost"
       size="icon"
-      className="size-11 md:size-8"
+      className="size-11 md:size-9"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
       {/* The icon and the accessible name come from the data-theme attribute via `dark:`, never

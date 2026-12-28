@@ -6,7 +6,7 @@ import {
   installCommandFor,
   PACKAGE_MANAGERS,
   type PackageManager,
-} from "@/lib/registry";
+} from "@/lib/install-command";
 import { cn } from "@/lib/utils";
 
 const DEFAULT_MANAGER: PackageManager = "pnpm";
@@ -41,7 +41,7 @@ export function PackageManagerPicker() {
           aria-pressed={selected === manager}
           onClick={() => select(manager)}
           className={cn(
-            "rounded-lg border px-3 py-1 font-mono text-xs font-semibold transition-all",
+            "min-h-10 rounded-lg border px-3 py-1 font-mono text-xs font-semibold transition-all sm:min-h-9",
             selected === manager
               ? "border-blaze-2 bg-card text-ink shadow-sm ring-1 ring-blaze-2/40"
               : "border-line bg-paper-2/50 text-ink-soft hover:bg-card hover:text-ink",
@@ -59,12 +59,21 @@ export function PackageManagerCommand() {
   const command = installCommandFor(selected);
 
   return (
-    <div className="flex items-center justify-between rounded-xl border border-line bg-paper-2 p-4 font-mono text-xs text-ink shadow-soft sm:text-sm">
-      <span className="overflow-x-auto pr-3 whitespace-nowrap">{command}</span>
+    <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-paper-2 p-4 font-mono text-xs text-ink shadow-soft sm:text-sm">
+      {/* biome-ignore lint/a11y/useSemanticElements: role=region names the scrollable command text, WCAG 2.1.1 */}
+      <span
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard-reachable scroll region, WCAG 2.1.1
+        tabIndex={0}
+        role="region"
+        aria-label={`${selected} install command`}
+        className="no-scrollbar min-w-0 flex-1 overflow-x-auto pr-3 whitespace-nowrap"
+      >
+        {command}
+      </span>
       <CopyButton
         value={command}
         label={`Copy the ${selected} install command`}
-        className="size-8 shrink-0 rounded-lg border-line bg-card hover:bg-paper hover:text-ink md:size-8"
+        className="shrink-0 rounded-lg border-line bg-card hover:bg-paper hover:text-ink"
       />
     </div>
   );

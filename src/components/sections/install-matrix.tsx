@@ -76,7 +76,7 @@ export function InstallMatrix() {
                 <span className="flex size-10 items-center justify-center rounded-xl bg-blaze font-display text-base font-bold text-blaze-ink shadow-blaze-sm">
                   01
                 </span>
-                <span className="rounded bg-blaze-tint px-2.5 py-0.5 font-mono text-xs font-bold text-blaze-deep">
+                <span className="rounded bg-blaze-tint px-2.5 py-0.5 font-mono text-xs font-bold text-blaze-text">
                   Terminal Pull
                 </span>
               </div>
@@ -143,9 +143,16 @@ export function InstallMatrix() {
               <CopyButton
                 value={CODE_EXAMPLES.provider}
                 label="Copy provider snippet"
-                className="absolute top-3 right-3 size-7 rounded-md border-line bg-card hover:bg-paper hover:text-ink md:size-7 [&_svg:not([class*='size-'])]:size-3.5"
+                className="absolute top-3 right-3 rounded-md border-line bg-card hover:bg-paper hover:text-ink [&_svg:not([class*='size-'])]:size-3.5"
               />
-              <pre className="overflow-x-auto pr-8 leading-relaxed">
+              {/* biome-ignore lint/a11y/useSemanticElements: role=region names the scrollable code example, WCAG 2.1.1 */}
+              <pre
+                // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard-reachable scroll region, WCAG 2.1.1
+                tabIndex={0}
+                role="region"
+                aria-label="MotionProvider setup code"
+                className="overflow-x-auto pr-12 leading-relaxed"
+              >
                 <code>{CODE_EXAMPLES.provider}</code>
               </pre>
             </div>
@@ -183,9 +190,16 @@ export function InstallMatrix() {
               <CopyButton
                 value={CODE_EXAMPLES.usage}
                 label="Copy usage snippet"
-                className="absolute top-3 right-3 size-7 rounded-md border-line bg-card hover:bg-paper hover:text-ink md:size-7 [&_svg:not([class*='size-'])]:size-3.5"
+                className="absolute top-3 right-3 rounded-md border-line bg-card hover:bg-paper hover:text-ink [&_svg:not([class*='size-'])]:size-3.5"
               />
-              <pre className="overflow-x-auto pr-8 leading-relaxed">
+              {/* biome-ignore lint/a11y/useSemanticElements: role=region names the scrollable code example, WCAG 2.1.1 */}
+              <pre
+                // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard-reachable scroll region, WCAG 2.1.1
+                tabIndex={0}
+                role="region"
+                aria-label="Preset spread usage code"
+                className="overflow-x-auto pr-12 leading-relaxed"
+              >
                 <code>{CODE_EXAMPLES.usage}</code>
               </pre>
             </div>
@@ -195,7 +209,7 @@ export function InstallMatrix() {
 
       <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-card p-6 shadow-soft">
         <div className="flex items-center gap-3.5">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-blaze-tint text-blaze-deep shadow-blaze-sm">
+          <span className="flex size-10 items-center justify-center rounded-xl bg-blaze-tint text-blaze-text shadow-blaze-sm">
             <RiFolderSettingsLine className="size-5" />
           </span>
           <div>

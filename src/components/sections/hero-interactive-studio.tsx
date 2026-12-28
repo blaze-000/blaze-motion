@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  RiCheckLine,
-  RiMagicLine,
-  RiRefreshLine,
-  RiSparklingFill,
-} from "@remixicon/react";
+import { RiCheckLine, RiRefreshLine, RiSparklingFill } from "@remixicon/react";
 import { m } from "motion/react";
 import { useState } from "react";
 import { MotionMascot } from "@/components/brand/motion-mascot";
@@ -104,9 +99,11 @@ export function HeroInteractiveStudio() {
       <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-float">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-paper-2/70 px-4 py-3 sm:px-5">
           <div className="flex items-center gap-2">
-            <span className="size-3 rounded-full bg-blaze-2/80" />
-            <span className="size-3 rounded-full bg-blaze-1/80" />
-            <span className="size-3 rounded-full bg-clip/80" />
+            <div aria-hidden="true" className="flex items-center gap-2">
+              <span className="size-3 rounded-full bg-blaze-2/80" />
+              <span className="size-3 rounded-full bg-blaze-1/80" />
+              <span className="size-3 rounded-full bg-clip/80" />
+            </div>
             <span className="ml-2 font-mono text-xs font-semibold text-ink-soft">
               playground.tsx · live preview
             </span>
@@ -122,7 +119,7 @@ export function HeroInteractiveStudio() {
               <RiRefreshLine className="size-3.5" />
               Replay
             </Button>
-            <span className="inline-flex items-center gap-1 rounded-sm bg-blaze-tint px-2 py-0.5 font-mono text-xs font-bold text-blaze-deep">
+            <span className="inline-flex items-center gap-1 rounded-sm bg-blaze-tint px-2 py-0.5 font-mono text-xs font-bold text-blaze-text">
               <RiSparklingFill className="size-3" />
               {activePreset.badge}
             </span>
@@ -131,10 +128,13 @@ export function HeroInteractiveStudio() {
 
         <Tabs
           value={activeId}
-          onValueChange={(value) => setActiveId(String(value))}
+          onValueChange={(value) => {
+            setActiveId(String(value));
+            setReplayKey((prev) => prev + 1);
+          }}
           className="flex-col gap-0"
         >
-          <TabsList className="no-scrollbar flex w-full gap-1 overflow-x-auto rounded-none border-b border-line bg-paper-2/40 p-1.5">
+          <TabsList className="no-scrollbar flex w-full gap-1 overflow-x-auto rounded-none border-b border-line bg-paper-2/40 p-1.5 md:group-data-horizontal/tabs:h-auto">
             {PRESET_OPTIONS.map((preset) => (
               <TabsTrigger
                 key={preset.id}
@@ -160,7 +160,7 @@ export function HeroInteractiveStudio() {
 
               <m.div
                 key={replayKey}
-                initial={option.preset.initial}
+                initial={replayKey === 0 ? false : option.preset.initial}
                 animate={option.preset.whileInView}
                 transition={option.preset.transition}
                 className="relative z-10 flex w-full max-w-sm flex-col items-center gap-4 text-center"
@@ -201,22 +201,17 @@ export function HeroInteractiveStudio() {
               </m.div>
             </TabsContent>
           ))}
-
-          <div className="flex justify-center bg-paper/60 pb-6 sm:pb-8">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleReplay}
-              className="rounded-full font-mono text-xs"
-            >
-              <RiMagicLine className="size-3.5 text-blaze-2 transition-transform group-hover/button:rotate-45" />
-              Click to trigger animation
-            </Button>
-          </div>
         </Tabs>
 
         <div className="flex items-center justify-between gap-3 border-t border-line bg-paper-2 px-4 py-3 sm:px-5">
-          <div className="no-scrollbar min-w-0 flex-1 overflow-x-auto font-mono text-xs text-ink">
+          {/* biome-ignore lint/a11y/useSemanticElements: role=region names the scrollable code snippet, WCAG 2.1.1 */}
+          <div
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard-reachable scroll region, WCAG 2.1.1
+            tabIndex={0}
+            role="region"
+            aria-label={`${activePreset.name} JSX snippet`}
+            className="no-scrollbar min-w-0 flex-1 overflow-x-auto font-mono text-xs whitespace-nowrap text-ink"
+          >
             <code>{activePreset.jsxSnippet}</code>
           </div>
           <CopyButton

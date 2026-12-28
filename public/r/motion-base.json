@@ -3,7 +3,7 @@
   "name": "motion-base",
   "title": "Motion engine, no presets",
   "description": "The provider, the 97 HTML motion elements and the shared preset types. Every preset item pulls this in behind it, so you rarely install it directly.",
-  "dependencies": ["motion@^13.1.0"],
+  "dependencies": ["motion@^14.14.0"],
   "files": [
     {
       "path": "src/lib/motion/index.ts",

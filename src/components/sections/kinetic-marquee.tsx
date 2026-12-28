@@ -18,7 +18,7 @@ const HALVES = [false, true] as const;
 
 export function KineticMarquee() {
   return (
-    <div className="relative overflow-hidden border-y border-line bg-paper-2/40 py-6">
+    <div className="relative overflow-hidden border-y border-line bg-paper-2/40 py-6 [contain:layout_style]">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-paper to-transparent sm:w-28"
@@ -48,7 +48,7 @@ export function KineticMarquee() {
                       className="group flex items-center gap-2 rounded-full border border-line bg-card px-4 py-1.5 shadow-soft transition-all hover:border-blaze-2/60 hover:shadow-card-hover"
                     >
                       <span className="flex size-2 rounded-full bg-blaze-2 transition-transform group-hover:scale-150" />
-                      <span className="font-mono text-xs font-bold text-ink group-hover:text-blaze-deep">
+                      <span className="font-mono text-xs font-bold text-ink group-hover:text-blaze-text">
                         {preset.title}
                       </span>
                       <span className="rounded bg-paper-2 px-1.5 py-0.5 text-xs font-medium text-ink-soft">

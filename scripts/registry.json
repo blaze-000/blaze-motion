@@ -1,14 +1,14 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "blaze-motion",
-  "homepage": "https://motion.asmitsah.dev",
+  "homepage": "https://motion.asmitsah.com.np",
   "items": [
     {
       "name": "motion",
       "type": "registry:lib",
       "title": "Motion engine",
       "description": "A motion.dev provider, the whole preset catalogue and the 97 HTML motion elements. Requires React 19. Every tunable number lives in one file you own.",
-      "dependencies": ["motion@^13.1.0"],
+      "dependencies": ["motion@^14.14.0"],
       "files": [
         {
           "path": "src/lib/motion/index.ts",
@@ -128,7 +128,7 @@
       "type": "registry:lib",
       "title": "Motion engine update",
       "description": "Every engine file except the ones you own. Re-run with --overwrite to take new presets without losing your config.",
-      "dependencies": ["motion@^13.1.0"],
+      "dependencies": ["motion@^14.14.0"],
       "files": [
         {
           "path": "src/lib/motion/index.ts",
@@ -238,7 +238,7 @@
       "type": "registry:lib",
       "title": "Motion engine, no presets",
       "description": "The provider, the 97 HTML motion elements and the shared preset types. Every preset item pulls this in behind it, so you rarely install it directly.",
-      "dependencies": ["motion@^13.1.0"],
+      "dependencies": ["motion@^14.14.0"],
       "files": [
         {
           "path": "src/lib/motion/index.ts",
@@ -283,7 +283,7 @@
       "title": "fadeUp preset",
       "description": "The fadeUp entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
       "registryDependencies": [
-        "https://motion.asmitsah.dev/r/motion-base.json"
+        "https://motion.asmitsah.com.np/r/motion-base.json"
       ],
       "files": [
         {
@@ -300,7 +300,7 @@
       "title": "fadeDown preset",
       "description": "The fadeDown entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
       "registryDependencies": [
-        "https://motion.asmitsah.dev/r/motion-base.json"
+        "https://motion.asmitsah.com.np/r/motion-base.json"
       ],
       "files": [
         {
@@ -317,7 +317,7 @@
       "title": "fadeLeft preset",
       "description": "The fadeLeft entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
       "registryDependencies": [
-        "https://motion.asmitsah.dev/r/motion-base.json"
+        "https://motion.asmitsah.com.np/r/motion-base.json"
       ],
       "files": [
         {
@@ -334,7 +334,7 @@
       "title": "fadeRight preset",
       "description": "The fadeRight entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
       "registryDependencies": [
-        "https://motion.asmitsah.dev/r/motion-base.json"
+        "https://motion.asmitsah.com.np/r/motion-base.json"
       ],
       "files": [
         {
@@ -351,7 +351,7 @@
       "title": "slideUp preset",
       "description": "The slideUp entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
       "registryDependencies": [
-        "https://motion.asmitsah.dev/r/motion-base.json"
+        "https://motion.asmitsah.com.np/r/motion-base.json"
       ],
       "files": [
         {
@@ -368,7 +368,7 @@
       "title": "slideDown preset",
       "description": "The slideDown entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
       "registryDependencies": [
-        "https://motion.asmitsah.dev/r/motion-base.json"
+        "https://motion.asmitsah.com.np/r/motion-base.json"
       ],
       "files": [
         {
@@ -385,7 +385,7 @@
       "title": "slideLeft preset",
       "description": "The slideLeft entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
       "registryDependencies": [
-        "https://motion.asmitsah.dev/r/motion-base.json"
+        "https://motion.asmitsah.com.np/r/motion-base.json"
       ],
       "files": [
         {
@@ -402,7 +402,7 @@
       "title": "slideRight preset",
       "description": "The slideRight entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
       "registryDependencies": [
-        "https://motion.asmitsah.dev/r/motion-base.json"
+        "https://motion.asmitsah.com.np/r/motion-base.json"
       ],
       "files": [
         {
@@ -419,7 +419,7 @@
       "title": "zoomIn preset",
       "description": "The zoomIn entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
       "registryDependencies": [
-        "https://motion.asmitsah.dev/r/motion-base.json"
+        "https://motion.asmitsah.com.np/r/motion-base.json"
       ],
       "files": [
         {
@@ -436,7 +436,7 @@
       "title": "zoomOut preset",
       "description": "The zoomOut entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
       "registryDependencies": [
-        "https://motion.asmitsah.dev/r/motion-base.json"
+        "https://motion.asmitsah.com.np/r/motion-base.json"
       ],
       "files": [
         {
@@ -453,7 +453,7 @@
       "title": "stagger preset",
       "description": "The stagger entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
       "registryDependencies": [
-        "https://motion.asmitsah.dev/r/motion-base.json"
+        "https://motion.asmitsah.com.np/r/motion-base.json"
       ],
       "files": [
         {
@@ -475,7 +475,7 @@
       "title": "blurIn preset",
       "description": "The blurIn entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
       "registryDependencies": [
-        "https://motion.asmitsah.dev/r/motion-base.json"
+        "https://motion.asmitsah.com.np/r/motion-base.json"
       ],
       "files": [
         {
@@ -492,7 +492,7 @@
       "title": "pulseGlow preset",
       "description": "The pulseGlow entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
       "registryDependencies": [
-        "https://motion.asmitsah.dev/r/motion-base.json"
+        "https://motion.asmitsah.com.np/r/motion-base.json"
       ],
       "files": [
         {
@@ -509,7 +509,7 @@
       "title": "tiltHover preset",
       "description": "The tiltHover entrance preset, plus the engine it spreads onto. Every tunable number lives in one file you own.",
       "registryDependencies": [
-        "https://motion.asmitsah.dev/r/motion-base.json"
+        "https://motion.asmitsah.com.np/r/motion-base.json"
       ],
       "files": [
         {

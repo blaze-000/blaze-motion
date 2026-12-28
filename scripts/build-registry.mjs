@@ -12,7 +12,44 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { registryItemSchema, registrySchema } from "shadcn/schema";
-import ts from "typescript";
+import {
+  canHaveModifiers,
+  getLeadingCommentRanges,
+  isArrayLiteralExpression,
+  isAsExpression,
+  isExportDeclaration,
+  isIdentifier,
+  isImportDeclaration,
+  isNamedExports,
+  isNamedImports,
+  isNoSubstitutionTemplateLiteral,
+  isObjectLiteralExpression,
+  isPropertyAccessExpression,
+  isStringLiteral,
+  isTemplateExpression,
+  isVariableDeclaration,
+  isVariableStatement,
+  SyntaxKind,
+} from "typescript/ast";
+import { API, ScriptKind } from "typescript/sync";
+
+let tsApi = null;
+
+function withSourceFile(fileName, source, scriptKind, fn) {
+  if (!tsApi) tsApi = new API();
+  const retained = tsApi.createSourceFile(fileName, source, { scriptKind });
+  try {
+    return fn(retained.sourceFile);
+  } finally {
+    retained.dispose();
+  }
+}
+
+function closeTsApi() {
+  if (!tsApi) return;
+  tsApi.close();
+  tsApi = null;
+}
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const cli = createRequire(import.meta.url).resolve("shadcn");
@@ -239,98 +276,102 @@ async function assertEngineIsFullyClaimed() {
 // Statement text carries its own attached comment, so a pasted migration line arrives with the
 // reason it exists. A blank line detaches the comment — that is the file header, not a token's.
 function configStatements(source) {
-  const file = ts.createSourceFile(configFile, source, ts.ScriptTarget.Latest);
-  return file.statements.map((node) => {
-    let start = node.getStart(file);
-    const comments =
-      ts.getLeadingCommentRanges(source, node.getFullStart()) ?? [];
-    for (let index = comments.length - 1; index >= 0; index--) {
-      const range = comments[index];
-      if (source.slice(range.end, start).split("\n").length > 2) break;
-      start = range.pos;
-    }
-    const exported =
-      ts.canHaveModifiers(node) &&
-      (ts.getModifiers(node) ?? []).some(
-        (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword,
-      );
-    const names =
-      exported && ts.isVariableStatement(node)
-        ? node.declarationList.declarations.map((declaration) =>
-            declaration.name.getText(file),
-          )
-        : [];
-    return { names, text: source.slice(start, node.getEnd()) };
-  });
+  return withSourceFile(configFile, source, ScriptKind.TS, (file) =>
+    file.statements.map((node) => {
+      let start = node.getStart(file);
+      const comments =
+        getLeadingCommentRanges(source, node.getFullStart()) ?? [];
+      for (let index = comments.length - 1; index >= 0; index--) {
+        const range = comments[index];
+        if (source.slice(range.end, start).split("\n").length > 2) break;
+        start = range.pos;
+      }
+      const exported =
+        canHaveModifiers(node) &&
+        (node.getModifiers() ?? []).some(
+          (modifier) => modifier.kind === SyntaxKind.ExportKeyword,
+        );
+      const names =
+        exported && isVariableStatement(node)
+          ? node.declarationList.declarations.map((declaration) =>
+              declaration.name.getText(file),
+            )
+          : [];
+      return { names, text: source.slice(start, node.getEnd()) };
+    }),
+  );
 }
 
 // A name-level diff cannot see `press` arrive inside the already-released `duration` object, so
 // every object token is compared property by property as well.
 function objectMembers(text, name) {
-  const file = ts.createSourceFile(configFile, text, ts.ScriptTarget.Latest);
-  for (const node of file.statements) {
-    if (!ts.isVariableStatement(node)) continue;
-    for (const declaration of node.declarationList.declarations) {
-      if (declaration.name.getText(file) !== name) continue;
-      let initialiser = declaration.initializer;
-      while (initialiser && ts.isAsExpression(initialiser))
-        initialiser = initialiser.expression;
-      if (!initialiser || !ts.isObjectLiteralExpression(initialiser))
-        return null;
-      return initialiser.properties
-        .filter((property) => Boolean(property.name))
-        .map((property) => ({
-          key:
-            ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)
-              ? property.name.text
-              : property.name.getText(file),
-          text: text.slice(property.getStart(file), property.getEnd()),
-        }));
+  return withSourceFile(configFile, text, ScriptKind.TS, (file) => {
+    for (const node of file.statements) {
+      if (!isVariableStatement(node)) continue;
+      for (const declaration of node.declarationList.declarations) {
+        if (declaration.name.getText(file) !== name) continue;
+        let initialiser = declaration.initializer;
+        while (initialiser && isAsExpression(initialiser))
+          initialiser = initialiser.expression;
+        if (!initialiser || !isObjectLiteralExpression(initialiser))
+          return null;
+        return initialiser.properties
+          .filter((property) => Boolean(property.name))
+          .map((property) => ({
+            key:
+              isIdentifier(property.name) || isStringLiteral(property.name)
+                ? property.name.text
+                : property.name.getText(file),
+            text: text.slice(property.getStart(file), property.getEnd()),
+          }));
+      }
     }
-  }
-  return null;
+    return null;
+  });
 }
 
 // The imported NAME is only half the dependency: `duration.press` is what a preset actually
 // reads, and the name is already released while the member is not.
 function configUsage(source, fileName) {
-  const file = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest);
-  const imported = new Map();
-  for (const node of file.statements) {
-    const isImport = ts.isImportDeclaration(node);
-    if (!isImport && !ts.isExportDeclaration(node)) continue;
-    const specifier = node.moduleSpecifier;
-    if (!specifier || !ts.isStringLiteral(specifier)) continue;
-    if (specifier.text !== "./config" && specifier.text !== "../config")
-      continue;
-    const clause = isImport
-      ? node.importClause?.namedBindings
-      : node.exportClause;
-    if (!clause || (!ts.isNamedImports(clause) && !ts.isNamedExports(clause)))
-      continue;
-    for (const element of clause.elements)
-      imported.set(
-        element.name.text,
-        (element.propertyName ?? element.name).text,
-      );
-  }
-
-  const members = new Map();
-  const visit = (node) => {
-    if (
-      ts.isPropertyAccessExpression(node) &&
-      ts.isIdentifier(node.expression) &&
-      imported.has(node.expression.text)
-    ) {
-      const token = imported.get(node.expression.text);
-      if (!members.has(token)) members.set(token, new Set());
-      members.get(token).add(node.name.text);
+  const scriptKind = fileName.endsWith(".tsx") ? ScriptKind.TSX : ScriptKind.TS;
+  return withSourceFile(fileName, source, scriptKind, (file) => {
+    const imported = new Map();
+    for (const node of file.statements) {
+      const isImport = isImportDeclaration(node);
+      if (!isImport && !isExportDeclaration(node)) continue;
+      const specifier = node.moduleSpecifier;
+      if (!specifier || !isStringLiteral(specifier)) continue;
+      if (specifier.text !== "./config" && specifier.text !== "../config")
+        continue;
+      const clause = isImport
+        ? node.importClause?.namedBindings
+        : node.exportClause;
+      if (!clause || (!isNamedImports(clause) && !isNamedExports(clause)))
+        continue;
+      for (const element of clause.elements)
+        imported.set(
+          element.name.text,
+          (element.propertyName ?? element.name).text,
+        );
     }
-    ts.forEachChild(node, visit);
-  };
-  ts.forEachChild(file, visit);
 
-  return { names: new Set(imported.values()), members };
+    const members = new Map();
+    const visit = (node) => {
+      if (
+        isPropertyAccessExpression(node) &&
+        isIdentifier(node.expression) &&
+        imported.has(node.expression.text)
+      ) {
+        const token = imported.get(node.expression.text);
+        if (!members.has(token)) members.set(token, new Set());
+        members.get(token).add(node.name.text);
+      }
+      node.forEachChild(visit);
+    };
+    file.forEachChild(visit);
+
+    return { names: new Set(imported.values()), members };
+  });
 }
 
 // config.ts is the one file an update never ships, so a token added here cannot ride the update
@@ -582,49 +623,49 @@ async function assertDocsAndItemsAgree() {
 // to tsc, biome and next build — it only fails in the repo of whoever pasted the output.
 async function assertStudioEmitsEveryConfigToken() {
   const source = await readFile(path.join(root, studioFile), "utf8");
-  const file = ts.createSourceFile(
+  const { emitted, listed } = withSourceFile(
     studioFile,
     source,
-    ts.ScriptTarget.Latest,
-    false,
-    ts.ScriptKind.TSX,
+    ScriptKind.TSX,
+    (file) => {
+      const emittedTokens = new Set();
+      let foundEmitOrder = false;
+      const visit = (node) => {
+        if (
+          isVariableDeclaration(node) &&
+          node.name.getText(file) === emitOrderName &&
+          node.initializer
+        ) {
+          let initialiser = node.initializer;
+          while (isAsExpression(initialiser))
+            initialiser = initialiser.expression;
+          if (isArrayLiteralExpression(initialiser)) {
+            foundEmitOrder = true;
+            for (const element of initialiser.elements)
+              if (isStringLiteral(element)) emittedTokens.add(element.text);
+          }
+        }
+        // A hand-written template is the shape this defect keeps coming back in, so its literal
+        // `export const <name>` text is read as an emission too rather than silently passing.
+        const chunks = isNoSubstitutionTemplateLiteral(node)
+          ? [node.text]
+          : isTemplateExpression(node)
+            ? [
+                node.head.text,
+                ...node.templateSpans.map((span) => span.literal.text),
+              ]
+            : [];
+        for (const chunk of chunks)
+          for (const match of chunk.matchAll(
+            /export\s+const\s+([A-Za-z_$][\w$]*)/g,
+          ))
+            emittedTokens.add(match[1]);
+        node.forEachChild(visit);
+      };
+      file.forEachChild(visit);
+      return { emitted: emittedTokens, listed: foundEmitOrder };
+    },
   );
-
-  const emitted = new Set();
-  let listed = false;
-  const visit = (node) => {
-    if (
-      ts.isVariableDeclaration(node) &&
-      node.name.getText(file) === emitOrderName &&
-      node.initializer
-    ) {
-      let initialiser = node.initializer;
-      while (ts.isAsExpression(initialiser))
-        initialiser = initialiser.expression;
-      if (ts.isArrayLiteralExpression(initialiser)) {
-        listed = true;
-        for (const element of initialiser.elements)
-          if (ts.isStringLiteral(element)) emitted.add(element.text);
-      }
-    }
-    // A hand-written template is the shape this defect keeps coming back in, so its literal
-    // `export const <name>` text is read as an emission too rather than silently passing.
-    const chunks = ts.isNoSubstitutionTemplateLiteral(node)
-      ? [node.text]
-      : ts.isTemplateExpression(node)
-        ? [
-            node.head.text,
-            ...node.templateSpans.map((span) => span.literal.text),
-          ]
-        : [];
-    for (const chunk of chunks)
-      for (const match of chunk.matchAll(
-        /export\s+const\s+([A-Za-z_$][\w$]*)/g,
-      ))
-        emitted.add(match[1]);
-    ts.forEachChild(node, visit);
-  };
-  ts.forEachChild(file, visit);
 
   require_(
     listed,
@@ -851,4 +892,8 @@ async function build() {
   );
 }
 
-await build();
+try {
+  await build();
+} finally {
+  closeTsApi();
+}

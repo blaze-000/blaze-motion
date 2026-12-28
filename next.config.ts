@@ -40,6 +40,21 @@ const permissionsPolicy = [
 ].join(", ");
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  experimental: {
+    optimizePackageImports: ["@remixicon/react"],
+    useTypeScriptCli: true,
+  },
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "motion.asmitsah.dev" }],
+        destination: "https://motion.asmitsah.com.np/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

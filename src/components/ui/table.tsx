@@ -4,8 +4,11 @@ import { cn } from "@/lib/utils";
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
-    <div
+    <section
       data-slot="table-container"
+      aria-label="Scrollable table"
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable overflow-x-auto region must be keyboard-focusable (WCAG 2.1.1)
+      tabIndex={0}
       className="relative w-full overflow-x-auto"
     >
       <table
@@ -13,7 +16,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
         className={cn("w-full caption-bottom text-sm", className)}
         {...props}
       />
-    </div>
+    </section>
   );
 }
 
@@ -104,11 +107,11 @@ function TableCaption({
 
 export {
   Table,
-  TableHeader,
   TableBody,
+  TableCaption,
+  TableCell,
   TableFooter,
   TableHead,
+  TableHeader,
   TableRow,
-  TableCell,
-  TableCaption,
 };

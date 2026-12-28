@@ -1,3 +1,4 @@
+import { installCommandFor } from "@/lib/install-command";
 import { type TargetPreset, type VariantPreset, viewport } from "@/lib/motion";
 import { blurIn } from "@/lib/motion/presets/blur-in";
 import { fadeDown } from "@/lib/motion/presets/fade-down";
@@ -14,7 +15,14 @@ import { staggerParent } from "@/lib/motion/presets/stagger-parent";
 import { tiltHover } from "@/lib/motion/presets/tilt-hover";
 import { zoomIn } from "@/lib/motion/presets/zoom-in";
 import { zoomOut } from "@/lib/motion/presets/zoom-out";
-import { SITE_URL } from "@/lib/seo";
+
+export {
+  installCommand,
+  installCommandFor,
+  PACKAGE_MANAGERS,
+  type PackageManager,
+  REGISTRY_ITEM,
+} from "@/lib/install-command";
 
 // The engine no longer has a module to enumerate, so this record is what PresetName is read
 // from: a preset file left out of it is invisible to the coverage check at the bottom.
@@ -40,31 +48,6 @@ export type PresetName = keyof typeof catalog;
 
 const modulePath = (name: PresetName) =>
   `@/lib/motion/presets/${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
-
-export const PACKAGE_MANAGERS = ["npm", "pnpm", "yarn", "bun"] as const;
-
-export type PackageManager = (typeof PACKAGE_MANAGERS)[number];
-
-const runner: Record<PackageManager, string> = {
-  npm: "npx",
-  pnpm: "pnpm dlx",
-  yarn: "yarn dlx",
-  bun: "bunx --bun",
-};
-
-const registryCommand = (item: string, manager: PackageManager = "npm") =>
-  `${runner[manager]} shadcn@latest add ${SITE_URL}/r/${item}.json`;
-
-export const REGISTRY_ITEM = "motion";
-
-export const installCommand = registryCommand(REGISTRY_ITEM);
-
-export function installCommandFor(
-  manager: PackageManager,
-  item: string = REGISTRY_ITEM,
-): string {
-  return registryCommand(item, manager);
-}
 
 export type TargetRow = {
   key: string;
@@ -553,7 +536,7 @@ export function metaDescription(summary: string): string {
 // Every slug is also a registry item name; build-registry.mjs asserts the two lists match, so
 // this cannot resolve to a URL that 404s.
 export function presetInstallCommand(preset: PresetEntry): string {
-  return registryCommand(preset.slug);
+  return installCommandFor("npm", preset.slug);
 }
 
 export type NavItem = { title: string; href: string };
