@@ -121,7 +121,7 @@
           "target": "@lib/motion/presets/tilt-hover.ts"
         }
       ],
-      "docs": "Requires React 19 — the provider uses React 19-only APIs (context-as-provider,\nref as a plain prop) and breaks on React 18.\n\nWrap your app once, in the root layout:\n  import { MotionProvider } from \"@/lib/motion\";\n  <MotionProvider>{children}</MotionProvider>\n\nThen spread a preset onto an element your markup already has. Presets are not\nre-exported from the barrel, so each one is imported from its own file:\n  import { Section } from \"@/lib/motion\";\n  import { fadeUp } from \"@/lib/motion/presets/fade-up\";\n  <Section {...fadeUp}>...</Section>\n\nThis command installs every preset. /r/fade-up.json and its siblings install one preset\neach and pull the engine in behind them.\n\nEvery tunable number lives in lib/motion/config.ts and is yours. To pull new presets later,\nre-run the same command against /r/motion-engine.json with --overwrite: it ships every file\nexcept your config, so your values survive the update."
+      "docs": "Requires React 19 — the provider uses React 19-only APIs (context-as-provider,\nref as a plain prop) and breaks on React 18.\n\nWrap your app once, in the root layout:\n  import { MotionProvider } from \"@/lib/motion\";\n  <MotionProvider>{children}</MotionProvider>\n\nThen spread a preset onto an element your markup already has. Presets are not\nre-exported from the barrel, so each one is imported from its own file:\n  import { Section } from \"@/lib/motion\";\n  import { fadeUp } from \"@/lib/motion/presets/fade-up\";\n  <Section {...fadeUp}>...</Section>\n\nThis command installs every preset. /r/fade-up.json and its siblings install one preset\neach and pull the engine in behind them.\n\nEvery tunable number lives in lib/motion/config.ts and is yours. To pull new presets later,\nre-run the same command against /r/motion-engine.json with --overwrite: it ships every file\nexcept your config, so your values survive the update.\n\nHorizontal reveal: this preset translates the element on the X axis before it animates in, which\ncan widen the document and add a horizontal scrollbar on narrow viewports. Add this once to your\nglobal stylesheet so the page never scrolls sideways:\n\n  html { overflow-x: clip; }\n\nUse clip, never hidden — hidden creates a scroll container and breaks position: sticky."
     },
     {
       "name": "motion-engine",
@@ -326,7 +326,7 @@
           "target": "@lib/motion/presets/fade-left.ts"
         }
       ],
-      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { fadeLeft } from \"@/lib/motion/presets/fade-left\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config."
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { fadeLeft } from \"@/lib/motion/presets/fade-left\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config.\n\nHorizontal reveal: this preset translates the element on the X axis before it animates in, which\ncan widen the document and add a horizontal scrollbar on narrow viewports. Add this once to your\nglobal stylesheet so the page never scrolls sideways:\n\n  html { overflow-x: clip; }\n\nUse clip, never hidden — hidden creates a scroll container and breaks position: sticky."
     },
     {
       "name": "fade-right",
@@ -343,7 +343,7 @@
           "target": "@lib/motion/presets/fade-right.ts"
         }
       ],
-      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { fadeRight } from \"@/lib/motion/presets/fade-right\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config."
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { fadeRight } from \"@/lib/motion/presets/fade-right\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config.\n\nHorizontal reveal: this preset translates the element on the X axis before it animates in, which\ncan widen the document and add a horizontal scrollbar on narrow viewports. Add this once to your\nglobal stylesheet so the page never scrolls sideways:\n\n  html { overflow-x: clip; }\n\nUse clip, never hidden — hidden creates a scroll container and breaks position: sticky."
     },
     {
       "name": "slide-up",
@@ -394,7 +394,7 @@
           "target": "@lib/motion/presets/slide-left.ts"
         }
       ],
-      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { slideLeft } from \"@/lib/motion/presets/slide-left\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config."
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { slideLeft } from \"@/lib/motion/presets/slide-left\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config.\n\nHorizontal reveal: this preset translates the element on the X axis before it animates in, which\ncan widen the document and add a horizontal scrollbar on narrow viewports. Add this once to your\nglobal stylesheet so the page never scrolls sideways:\n\n  html { overflow-x: clip; }\n\nUse clip, never hidden — hidden creates a scroll container and breaks position: sticky."
     },
     {
       "name": "slide-right",
@@ -411,7 +411,7 @@
           "target": "@lib/motion/presets/slide-right.ts"
         }
       ],
-      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { slideRight } from \"@/lib/motion/presets/slide-right\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config."
+      "docs": "Import the preset from its own file — the barrel does not re-export presets:\n  import { slideRight } from \"@/lib/motion/presets/slide-right\";\n\nElements and the provider come from @/lib/motion. Every tunable number lives in\nlib/motion/config.ts and is yours.\n\nDo not pass --overwrite to this command — it would rewrite that file. To take new engine\nfiles later, run /r/motion-engine.json with --overwrite: it never ships your config.\n\nHorizontal reveal: this preset translates the element on the X axis before it animates in, which\ncan widen the document and add a horizontal scrollbar on narrow viewports. Add this once to your\nglobal stylesheet so the page never scrolls sideways:\n\n  html { overflow-x: clip; }\n\nUse clip, never hidden — hidden creates a scroll container and breaks position: sticky."
     },
     {
       "name": "zoom-in",

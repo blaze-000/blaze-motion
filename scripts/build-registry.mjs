@@ -86,15 +86,37 @@ function presetFile(module) {
 
 // One item per docs page, one file per export: stagger reads as a single preset but ships the
 // parent and the child, because installing either alone animates nothing.
+// `horizontal: true` marks a preset that translates its element on the X axis. Those can widen
+// the document before they animate in, so their registry docs carry the one-line root-clip guard.
 const catalog = [
   { name: "fade-up", title: "fadeUp", modules: ["fade-up"] },
   { name: "fade-down", title: "fadeDown", modules: ["fade-down"] },
-  { name: "fade-left", title: "fadeLeft", modules: ["fade-left"] },
-  { name: "fade-right", title: "fadeRight", modules: ["fade-right"] },
+  {
+    name: "fade-left",
+    title: "fadeLeft",
+    modules: ["fade-left"],
+    horizontal: true,
+  },
+  {
+    name: "fade-right",
+    title: "fadeRight",
+    modules: ["fade-right"],
+    horizontal: true,
+  },
   { name: "slide-up", title: "slideUp", modules: ["slide-up"] },
   { name: "slide-down", title: "slideDown", modules: ["slide-down"] },
-  { name: "slide-left", title: "slideLeft", modules: ["slide-left"] },
-  { name: "slide-right", title: "slideRight", modules: ["slide-right"] },
+  {
+    name: "slide-left",
+    title: "slideLeft",
+    modules: ["slide-left"],
+    horizontal: true,
+  },
+  {
+    name: "slide-right",
+    title: "slideRight",
+    modules: ["slide-right"],
+    horizontal: true,
+  },
   { name: "zoom-in", title: "zoomIn", modules: ["zoom-in"] },
   { name: "zoom-out", title: "zoomOut", modules: ["zoom-out"] },
   {
@@ -112,6 +134,21 @@ const presets = catalog.flatMap((item) => item.modules).map(presetFile);
 const engine = [...base, ...presets];
 
 const camel = (module) => module.replace(/-(.)/g, (_, ch) => ch.toUpperCase());
+
+// A horizontal reveal translates the element on X before whileInView settles it at x:0. Even
+// below the fold that painted offset widens the document and adds a horizontal scrollbar on
+// narrow viewports. There is no SSR-safe way to make a static preset's `initial.x` breakpoint-
+// aware, so the correct, app-owned guard is one line in the consuming app's global stylesheet.
+// `clip`, never `hidden` — `hidden` creates a scroll container and breaks `position: sticky`.
+const HORIZONTAL_GUARD = [
+  "Horizontal reveal: this preset translates the element on the X axis before it animates in, which",
+  "can widen the document and add a horizontal scrollbar on narrow viewports. Add this once to your",
+  "global stylesheet so the page never scrolls sideways:",
+  "",
+  "  html { overflow-x: clip; }",
+  "",
+  "Use clip, never hidden — hidden creates a scroll container and breaks position: sticky.",
+];
 
 const failures = [];
 
@@ -669,6 +706,8 @@ async function build() {
         "Every tunable number lives in lib/motion/config.ts and is yours. To pull new presets later,",
         "re-run the same command against /r/motion-engine.json with --overwrite: it ships every file",
         "except your config, so your values survive the update.",
+        "",
+        ...HORIZONTAL_GUARD,
       ].join("\n"),
     },
     {
@@ -709,6 +748,7 @@ async function build() {
         "",
         "Do not pass --overwrite to this command — it would rewrite that file. To take new engine",
         "files later, run /r/motion-engine.json with --overwrite: it never ships your config.",
+        ...(item.horizontal ? ["", ...HORIZONTAL_GUARD] : []),
       ].join("\n"),
     })),
   ];
